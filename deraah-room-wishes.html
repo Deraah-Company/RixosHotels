@@ -12,7 +12,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{
@@ -183,12 +182,93 @@
     border:1.5px solid rgba(255,255,255,.35);background:#fff;
   }
   .login-side-in h1{margin:12px 0 0;font-size:clamp(28px,4vw,38px);font-weight:900;line-height:1.25}
-  .login-form{padding:36px 32px;display:flex;flex-direction:column;justify-content:center;gap:16px}
-  .login-form h2{margin:0 0 4px;font-size:26px;font-weight:900}
+  .login-form{padding:32px 30px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  .login-form h2{margin:0;font-size:24px;font-weight:900;line-height:1.3}
+  .login-sub{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+  .stepper{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px;
+  }
+  .stepper .st-item{
+    display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:12px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    font-size:11.5px;font-weight:800;color:var(--muted);transition:all .2s;
+  }
+  .stepper .st-item i{
+    font-style:normal;width:20px;height:20px;border-radius:50%;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.12);color:#fff;font-size:11px;font-weight:900;
+  }
+  .stepper .st-item.active{
+    background:rgba(233,30,127,.2);border-color:rgba(255,85,168,.65);color:#fff;
+  }
+  .stepper .st-item.active i{background:linear-gradient(135deg,var(--pink),#b3125f)}
+  .stepper .st-item.done{
+    background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#bbf7d0;
+  }
+  .stepper .st-item.done i{background:#22c55e;color:#052e16}
+  .step-panel{display:flex;flex-direction:column;gap:14px;animation:fadeUp .28s var(--spring)}
+  .id-input{
+    font-size:20px!important;font-weight:800!important;letter-spacing:1.2px;
+    text-align:center;min-height:54px!important;
+  }
+  .verify-card{
+    border-radius:18px;padding:16px;
+    background:linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.04));
+    border:1.5px solid rgba(245,194,107,.45);
+    display:flex;flex-direction:column;gap:11px;
+  }
+  .verify-head{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .verify-head .avatar{width:48px;height:48px;font-size:17px}
+  .verify-head b{font-size:17px;display:block;line-height:1.3}
+  .verify-rows{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+  .verify-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 10px;border-radius:11px;background:rgba(14,6,24,.45);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .verify-row span{color:var(--muted);font-weight:700;font-size:12.5px;flex:none}
+  .verify-row b{font-weight:800;word-break:break-word;text-align:left}
+  .id-pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;
+    background:rgba(245,194,107,.18);border:1px solid rgba(245,194,107,.5);color:var(--gold);
+  }
+  .mini-me{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;
+    background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);font-size:13px;
+  }
+  .mini-me .avatar{width:34px;height:34px;font-size:13px;background:linear-gradient(135deg,#22c55e,#15803d)}
+  .mini-me b{display:block;font-size:14px;line-height:1.25}
+  .mini-me span{display:block;font-size:12px;color:#bbf7d0;direction:ltr;text-align:right}
+  .terms-box{
+    border-radius:16px;padding:13px 14px;
+    background:rgba(14,6,24,.55);border:1px solid rgba(255,255,255,.14);
+    display:flex;flex-direction:column;gap:9px;
+  }
+  .term-item{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.65;color:rgba(255,244,250,.9)}
+  .term-item i{
+    font-style:normal;width:22px;height:22px;border-radius:7px;flex:none;margin-top:2px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;
+    background:rgba(233,30,127,.24);border:1px solid rgba(255,85,168,.5);color:#fbcfe8;
+  }
+  .term-item.warn i{background:rgba(244,63,94,.22);border-color:rgba(251,113,133,.55);color:#fecdd3}
+  .term-item b{color:#fff}
+  .agree-check{
+    display:flex;align-items:flex-start;gap:10px;cursor:pointer;
+    padding:11px 13px;border-radius:14px;
+    background:rgba(255,255,255,.06);border:1.5px solid var(--line);
+    font-size:13.5px;font-weight:700;line-height:1.6;transition:all .18s;
+  }
+  .agree-check:hover{background:rgba(255,255,255,.1)}
+  .agree-check.checked{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.65);color:#dcfce7}
+  .agree-check input[type=checkbox]{
+    width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#22c55e;cursor:pointer;
+  }
   @media(max-width:760px){
     .login-card{grid-template-columns:1fr}
-    .login-side{min-height:280px}
-    .login-form{padding:26px 20px 30px}
+    .login-side{min-height:230px}
+    .login-form{padding:24px 18px 28px}
+    .stepper .st-item{font-size:11px;padding:6px 7px}
   }
 
   /* ---------- App Shell ---------- */
@@ -579,7 +659,7 @@
 <div class="aurora" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
 <canvas id="confettiCanvas"></canvas>
 
-<!-- ============ LOGIN ============ -->
+<!-- ============ EMPLOYEE LOGIN (3 STEPS) ============ -->
 <main id="loginView">
   <div class="login-card glass-strong">
     <div class="login-side">
@@ -591,22 +671,58 @@
         </div>
       </div>
     </div>
-    <form class="login-form" id="loginForm">
-      <h2>تسجيل الدخول</h2>
-      <label class="f">البريد الإلكتروني
-        <input type="email" id="loginEmail" dir="ltr" autocomplete="username" placeholder="name@deraah.com.sa" required>
-      </label>
-      <label class="f">كلمة المرور
-        <div class="input-wrap">
-          <input type="password" id="loginPass" dir="ltr" autocomplete="current-password" placeholder="••••••••" required style="padding-left:14px;padding-right:48px">
-          <button class="eye-btn" type="button" id="togglePassBtn" aria-label="إظهار أو إخفاء كلمة المرور">
-            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+    <div class="login-form">
+      <div class="stepper" id="loginStepper">
+        <div class="st-item active" data-step="1"><i>١</i><span>الرقم الوظيفي</span></div>
+        <div class="st-item" data-step="2"><i>٢</i><span>تأكيد البيانات</span></div>
+        <div class="st-item" data-step="3"><i>٣</i><span>شروط الموقع</span></div>
+      </div>
+
+      <!-- STEP 1: Employee ID -->
+      <form class="step-panel" id="stepIdForm">
+        <h2>تسجيل دخول الموظفين</h2>
+        <p class="login-sub">أدخل رقمك الوظيفي للتحقق من بياناتك والبدء في اختيار شريك الغرفة</p>
+        <label class="f">الرقم الوظيفي (ID)
+          <input type="text" id="loginEmpId" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="مثال: 10245" class="id-input" required>
+        </label>
+        <div id="loginErr" class="err hidden" role="alert"></div>
+        <div id="loginWarn" class="warn-note hidden" role="status"></div>
+        <button class="btn" type="submit" id="lookupBtn">متابعة</button>
+      </form>
+
+      <!-- STEP 2: Verify Data -->
+      <div class="step-panel hidden" id="stepConfirm">
+        <h2>هل بياناتك التالية صحيحة؟</h2>
+        <p class="login-sub">يرجى مراجعة الاسم والبريد الإلكتروني والتأكد أنها تخصك قبل المتابعة</p>
+        <div class="verify-card" id="verifyCard"></div>
+        <div class="warn-note" style="font-size:13px">⚠️ في حال كانت البيانات الظاهرة لا تخصك أو بها خطأ، اضغط «لا، غير صحيحة» ولا تتابع الدخول.</div>
+        <div class="btn-row" style="margin-top:2px">
+          <button class="btn green" type="button" id="confirmDataYesBtn" style="flex:1">✓ نعم، بياناتي صحيحة</button>
+          <button class="btn red" type="button" id="confirmDataNoBtn">✕ لا، غير صحيحة</button>
         </div>
-      </label>
-      <div id="loginErr" class="err hidden" role="alert"></div>
-      <button class="btn" type="submit" id="loginBtn">دخول</button>
-    </form>
+      </div>
+
+      <!-- STEP 3: Terms & Pledge -->
+      <div class="step-panel hidden" id="stepTerms">
+        <h2>شروط وتعليمات الموقع</h2>
+        <div class="mini-me" id="termsMiniMe"></div>
+        <div class="terms-box">
+          <div class="term-item"><i>١</i><div><b>التسجيل لنفسك فقط:</b> هذا الحساب مخصص لتسجيل رغبات غرفتك بنفسك فقط، ويُمنع تماماً الدخول بحساب زميل آخر أو اختيار غرفة بالنيابة عنه.</div></div>
+          <div class="term-item warn"><i>٢</i><div><b>ممنوع الفتح عند خطأ البيانات:</b> إذا كانت البيانات الظاهرة غير مطابقة لبياناتك، يُمنع فتح صفحة اختيار الغرفة، ويجب الرجوع فوراً والتواصل مع الأدمن.</div></div>
+          <div class="term-item"><i>٣</i><div><b>اختيار رسمي ومعتمد:</b> جميع الرغبات والموافقات المُرسلة تُعتمد رسمياً لترتيب تسكين الغرف في فندق ريكسوس.</div></div>
+          <div class="term-item"><i>٤</i><div><b>مهلة الرد ٣ ساعات:</b> لكل طلب مهلة ٣ ساعات للرد، بعدها ينتقل النظام تلقائياً إلى الرغبة التالية في ترتيبك.</div></div>
+        </div>
+        <label class="agree-check" id="agreeLabel">
+          <input type="checkbox" id="agreeTermsChk">
+          <span>أقرّ بأن البيانات تخصني شخصياً، وسأسجل لنفسي فقط، وأوافق على جميع شروط الموقع.</span>
+        </label>
+        <div id="termsErr" class="err hidden" role="alert"></div>
+        <div class="btn-row" style="margin-top:2px">
+          <button class="btn" type="button" id="enterRoomBtn" disabled style="flex:1">موافق — الدخول لاختيار الغرفة</button>
+          <button class="btn ghost" type="button" id="termsBackBtn">رجوع</button>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -624,7 +740,6 @@
       <div class="avatar" id="meAvatar">؟</div>
       <div><b id="meName">—</b><span id="meMeta">—</span></div>
     </div>
-    <button class="btn ghost small" id="adminBtn" type="button">الأدمن</button>
     <button class="btn ghost small" id="logoutBtn" type="button">خروج</button>
   </header>
 
@@ -683,91 +798,10 @@
       </div>
     </div>
     <div class="toolbar">
-      <input type="text" id="searchBox" placeholder="بحث بالاسم أو التايتل أو الإقليم…">
+      <input type="text" id="searchBox" placeholder="بحث بالاسم أو الرقم الوظيفي أو التايتل أو الإقليم…">
       <div class="chips" id="regionChips"></div>
     </div>
     <div id="peopleWrap"></div>
-  </section>
-
-  <!-- ============ ADMIN PANEL ============ -->
-  <section id="adminPanel" class="hidden">
-    <div class="section glass-strong" style="border-color:rgba(245,194,107,.45)">
-      <div class="sec-head">
-        <h2>لوحة الأدمن</h2>
-        <button class="btn ghost small" id="closeAdminBtn" type="button">إغلاق</button>
-      </div>
-
-      <div class="admin-grid">
-        <div class="admin-box glass">
-          <h3 id="personFormTitle">إضافة شخص</h3>
-          <form id="addPersonForm" class="form-grid">
-            <label class="f">الاسم<input type="text" id="apName" required placeholder="الاسم بالكامل"></label>
-            <label class="f">الإيميل<input type="email" id="apEmail" dir="ltr" required placeholder="name@deraah.com.sa"></label>
-            <label class="f">التايتل<input type="text" id="apTitle" placeholder="التايتل"></label>
-            <label class="f">الإقليم
-              <input type="text" id="apRegion" list="regionOptions" placeholder="الإقليم">
-              <datalist id="regionOptions"></datalist>
-            </label>
-            <div class="full btn-row" style="margin-top:4px">
-              <button class="btn small" type="submit" id="apSubmitBtn">إضافة</button>
-              <button class="btn ghost small hidden" type="button" id="apCancelEdit">إلغاء</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="admin-box glass">
-          <h3>ملف Excel</h3>
-          <div class="dropzone" id="excelDropzone">
-            <b>رفع ملف Excel</b>
-            <span>.xlsx / .xls / .csv</span>
-            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden">
-          </div>
-          <div class="btn-row">
-            <button class="btn gold small" id="templateBtn" type="button">تحميل القالب (EX)</button>
-            <button class="btn green small" id="exportBtn" type="button">تصدير النتيجة</button>
-          </div>
-          <div id="importResult" style="margin-top:10px"></div>
-        </div>
-
-        <div class="admin-box glass">
-          <h3>الأقاليم</h3>
-          <form id="addRegionForm" style="display:flex;gap:9px;flex-wrap:wrap">
-            <input type="text" id="arName" placeholder="اسم الإقليم" style="flex:1;min-width:160px" required>
-            <button class="btn small" type="submit">إضافة</button>
-          </form>
-          <div class="chips" id="adminRegions" style="margin-top:12px"></div>
-        </div>
-
-        <div class="admin-box glass">
-          <h3>إدارة البيانات</h3>
-          <div class="btn-row">
-            <button class="btn ghost small" id="clearReqsBtn" type="button">تصفير الطلبات</button>
-            <button class="btn red small" id="deleteAllBtn" type="button">حذف الكل</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section glass">
-      <div class="sec-head">
-        <h2>الأشخاص <span id="peopleCount" style="color:var(--gold);font-size:15px"></span></h2>
-        <input type="text" id="adminSearch" placeholder="بحث…" style="max-width:280px">
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>الاسم</th><th>الإيميل</th><th>التايتل</th><th>الإقليم</th><th>الحالة</th><th></th></tr></thead>
-        <tbody id="adminPeopleBody"></tbody>
-      </table></div>
-    </div>
-
-    <div class="section glass">
-      <div class="sec-head">
-        <h2>الطلبات</h2>
-      </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>من</th><th>إلى</th><th>الرغبة</th><th>الحالة</th><th>المهلة</th><th></th></tr></thead>
-        <tbody id="adminReqBody"></tbody>
-      </table></div>
-    </div>
   </section>
 </main>
 
@@ -781,11 +815,10 @@
 var DERAAH_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAAHgCAYAAAB91L6VAAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsSAAALEgHS3X78AABGUUlEQVR42u3deXhbWX7e+e+5AEiCAKh9o3aJqk21dpWqVCqp3HY7dtmdThyPY3e74zVpx5l4JpmJ3YmdxRMnTp50TyYZJxln4jjppO12OvZMMl47cbuXklSLqlSLai9R1E7tEkmAAIjlnvnjAhTVpZJ4zyV1QPD9PA+rutQCcO4lgPfes/yOwaPDg59t/88eYDWwDbgb2AFsAQaB5UAeyPhsq4iILBg1YBK4CowCJ4D3gPeB48DF1t/h0dHPeWukudMv2ApdA6wAdgK7gceBe4C1QAFI+2ibiIh0JQs0gCJwHngXeBF4AXiTKKjveBjfkZCbcac7ADwGfBz4KHAXkLtT7RAREWmxQInozvhrwB8Bh4lC+o6E8bwG34zg3Qh8AvjzwKNEd7kiIiKdYoIogP8z8PvAGZjfIJ6XAJ4RvFuAvwB8imhsNzVvRyIiIpJcg+iu+DeA3wJOwvwE8ZwG8IzgXQ18GvgMUfAG83aqRERE5l5INFb8b4DfBC7D3AbxnAVwK3x7gGeAzwJPEE2mEhERWagawHPA54D/DtTnKoQTB/CMu95NwM8BP0o02UpERKRbjAFfAP4pczQ+nCiAZywp+hjwy8CupM8pIiLSoSzR8qVfAL4B2CQh7ByWrfDtIxrn/QWiNbwiIiLd7hzwD4B/B0y5hnDsAJ7R5bwU+HvATwNZ32dDRETkDioD/4qo93cc4ndJxwrgGeG7Fvg80fIiLS0SEZHFqEG0XOlvEpW3jBXCsw7gGeG7AfgV4M+i5UUiIrK4WeDLwF8HLsDsQ3hWAfwtd77/F/DnfB+xiIhIh2iH8F8jxp1wnDvYpUTdzt/n+0hFREQ6iAF+CPgnwJLZPui2ATxjtvPfJRrz1TIjERGRGxmi0su/APTO6Dn+ULcM4BnrfD8D/BU04UpEROTDpIGfAX4Sbhi+vakPvZud8cDvBL6I1vmKiIjMxijR3fDX4cPHg2/XBb0J+IcofEVERGZrkKhQx/pb/aWbBnDr7jdDVNv5Cd9HIiIissA8BfwNIP1hXdEfCOAZf/F7gB/xfQQiIiIL1I8DfwpuPh78YV3Qq4GfJcZ0ahEREbnBMqKe5BU3+z9vCOAZCf1pYI/vlouIiCxw+4iW8H7gLvhmd8BbgL+ElhyJiIgklQZ+imhS8w2mA3hGMn8SuNd3i0VERLrE/UTZesNd8LfeAW8iWrukalciIiJzwwA/zLcsSwrghkT+OHCP75aKiIh0mfuB74XrmTvzDrgA/Hk09isiIjLXUsAPALn2H8wM4MeAR323UEREpEs9Dnyk/R/BjO7n7wUGfLdORESkSy0FnoGoG7p9B7wC+HbfLRMREely30EUxNMBvBO4y3erREREuty9wH1wPYB3E03CEhERkfmzhNYmRwHRrkeP+26RiIjIIrELSAfAGrT2V0RE5E65D1gZAFuBdb5bIyIiskisB7YGRJOvNP4rIiJyZwwAO9oBnPHdGhERkUUiQyuAN/tuiYiIyCJigC0BMOi7JSIiIovMYAAs990KERGRRWZFAOR9t0JERGSR6Q+AXt+tEBERWWSyQfLnEBERkZjSCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8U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klqcl++Qc2mMcepCXeht6ITz77sNvl9/uh1B0E2LV73TqRQREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiLigQJYRETEAwWwiIiIBwpgERERDxTAIiIiHiiARUREPFAAi4iIeKAAFhER8UABLCIi4oECWERExAMFsIiIiAcKYBEREQ8UwCIiIh4ogEVERDxQAIuIiHigABYREfFAASwiIuKBAlhERMQDBbCIiIgHCmAREREPFMAiIiIeKIBFREQ8UACLiIh4oAAWERHxQAEsIiJy5zUCoOq7FSIiIotMJQAmfbdCRERkkZkMgKu+WyEiIrLIXA6As75bISIissiMBsAJ360QERFZRCxwPADeB2q+WyMiIrJI1IDhdgAXfbdGRERkkZgAjgbAcWDUd2tEREQWibPAiQC4BLzjuzUiIiKLxNu0ZkHXgZd8t0ZERGSReAlotktRvkDUJy0iIiLz5xrwPFyvBf028J7vVomIiHS5d2nlbTuArwJf890qERGRLvc1YAwgeHT0c+0//CNg3HfLREREutQ1oqzl0dHP3bAd4WE0GUtERGS+vAi82v6PmQFcAv4z0PTdQhERkS7TIMrYcvsPAohuhVv+CHjLdytFRES6zBvAV+B65gbf8hfOAL9FVChaREREkguB3wDOzfzD6QCecRf8JeBN360VERHpEkeIup9nZu0H7oABTgH/hqi/WkRERNzVgf+bqIf5BjcE8Ixk/i1gv+9Wi4iILHDfAL4MN979ws3vgAGuAJ8nWrMkIiIi8d0ySz8QwDMS+o+BL6AJWSIiInFZ4NdoVZn81rtfAPNhjzw8+FmA9cB/Avb6PhIREZEF5JvAJ4HzNwtf+PAu6LazwN8BRn0fiYiIyAJxmig7z9/qL31oAM9I7G8CvwRM+j4iERGRDlcC/jfgANy867ntlnfAMx7474F/gZYmiYiIfJg68M+BL8Ktwxdu3wXdfoIa8I+B/0BU0UNERESuC4luVj8H1G8XvjCLAJ5hAvh5omoemhktIiISsUT1M34BKM72QbMK4BlJfgn460SLinUnLCIii12TKHz/BtG639t2PbfN+g54xhNeAP5nolvtuu8jFxER8aQO/FuiTLwAsw9fuMU64A/TWh8MMAD8rdYL53yfBRERkTuoRDTh6nNAMU7wtsUO4LZWEPcAPwb8IlHRDhERkW53mmip0ReZ5YSrm3EOYJgOYQPsA34Z2EO8iV0iIiILRUi0UdHfBg5CvC7nb5UogOGGLulB4H8B/iKwzPNJEhERmUtXiGo7/5+0KlwlCV+YgwBuawVxGvgO4G8S3RVn/JwnERGROVEjqgj5OeDrQDNp8LbNWQDDDXfDy4mKUP9lYCeQukMnSkREZC40gTeAf01U/+IaJL/rnWlOA7htRhBvAH4Q+FHgPnRHLCIina0OvEk0weo/E21KNKfB2zYvAdw2I4jXAc8QhfFuYMl8v7aIiMgsWWAMeJGo0NQf4bCuN647EoIzgjgHPAx8D9FY8b0ojEVE5M6zwDjwNvAnRKH7OlCG+Q3etjsefDPCeAlRAO8GdhF1Ua8nKvDR46NtIiLSlSzRZKoJoi7lN4FDrZ93iYL4joTuTF5DbkYYp4EVwBZgR+tnM9HSppVEd869rR8REZEPM9X6mQQuEwXuCWAYOAqcbP15E+586M70/wNL7yc04KrcYQAAAABJRU5ErkJggg==";
 document.querySelectorAll('.brand-logo').forEach(function(img){ img.src = DERAAH_LOGO; });
 
-var ADMIN_EMAIL      = 'heshamyassinhy@gmail.com';
-var COMMON_PASS      = 'Deraah@2027';
-var ADMIN_PANEL_PASS = 'Deraah@2027Deraah@2027';
-var EXPIRY_MS        = 3 * 60 * 60 * 1000;
-var MAX_PICKS        = 4;
+var PORTAL_LOOKUP_EMAIL = 'rixos.portal.lookup@deraah-system.com';
+var COMMON_PASS         = 'Deraah@2027';
+var EXPIRY_MS           = 3 * 60 * 60 * 1000;
+var MAX_PICKS           = 4;
 
 var firebaseConfig = {
   apiKey: "AIzaSyBBG6ybPkGE7GsFZo5X_bfh06QpjqKTgsU",
@@ -808,14 +841,13 @@ try {
 } catch (e) { fbReady = false; }
 
 var me = null;
+var pendingPerson = null;
 var people = {};
 var regions = [];
 var requests = [];
 var selection = [];
 var regionFilter = 'الكل';
 var statusFilter = 'all';
-var adminUnlocked = false;
-var editingEmail = null;
 var connected = false;
 var unsubs = [];
 var reconciling = false;
@@ -829,6 +861,11 @@ function esc(s){
   });
 }
 function normEmail(e){ return String(e||'').trim().toLowerCase(); }
+function normEmpId(v){
+  var map = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9',
+             '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+  return String(v==null?'':v).trim().replace(/[٠-٩۰-۹]/g, function(d){ return map[d] || d; }).toUpperCase();
+}
 function initials(name){
   var p = String(name||'؟').trim().split(/\s+/);
   return (p[0]?p[0][0]:'؟') + (p[1]?p[1][0]:'');
@@ -1055,102 +1092,70 @@ function reconcile(){
   }).then(function(){ reconciling = false; });
 }
 
-/* ================= Login ================= */
-$('togglePassBtn').addEventListener('click', function(){
-  var inp = $('loginPass');
-  var show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  this.innerHTML = show
-    ? '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.77 21.77 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.35"/><path d="M1 1l22 22"/></svg>'
-    : '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-});
-
-$('loginForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var email = normEmail($('loginEmail').value);
-  var pass = $('loginPass').value;
-  var err = $('loginErr'), btn = $('loginBtn');
-  err.classList.add('hidden');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> جاري الدخول…';
-  login(email, pass).then(function(person){
-    me = person;
-    enterApp();
-  }).catch(function(msg){
-    err.textContent = msg;
-    err.classList.remove('hidden');
-  }).then(function(){
-    btn.disabled = false; btn.textContent = 'دخول';
+/* ================= Employee 3-Step Login ================= */
+function setLoginStep(step){
+  $('stepIdForm').classList.toggle('hidden', step !== 1);
+  $('stepConfirm').classList.toggle('hidden', step !== 2);
+  $('stepTerms').classList.toggle('hidden', step !== 3);
+  $('loginStepper').querySelectorAll('.st-item').forEach(function(item){
+    var n = Number(item.getAttribute('data-step'));
+    item.classList.toggle('active', n === step);
+    item.classList.toggle('done', n < step);
   });
-});
+}
 
 function signInOrProvision(email, authPass){
-  var justCreated = false;
   return withTimeout(auth.signInWithEmailAndPassword(email, authPass), 12000)
     .catch(function(e){
       var code = e && e.code;
       if (code==='auth/user-not-found' || code==='auth/invalid-credential' || code==='auth/invalid-login-credentials'){
-        return withTimeout(auth.createUserWithEmailAndPassword(email, authPass), 12000)
-          .then(function(){ justCreated = true; });
+        return withTimeout(auth.createUserWithEmailAndPassword(email, authPass), 12000);
       }
       throw e;
-    })
-    .then(function(){ return justCreated; });
+    });
 }
 
-function login(email, pass){
-  if (!fbReady) return Promise.reject('لا يوجد اتصال.');
-  var isAdmin = (email === ADMIN_EMAIL);
+function ensurePortalSession(){
+  if (!fbReady) return Promise.reject('لا يوجد اتصال بالإنترنت.');
+  if (auth.currentUser) return Promise.resolve();
+  return signInOrProvision(PORTAL_LOOKUP_EMAIL, COMMON_PASS);
+}
 
-  if (isAdmin){
-    if (pass !== COMMON_PASS && pass !== ADMIN_PANEL_PASS){
-      return Promise.reject('كلمة المرور غير صحيحة.');
-    }
-    var authFlow = withTimeout(auth.signInWithEmailAndPassword(email, COMMON_PASS), 12000)
-      .catch(function(){ return withTimeout(auth.signInWithEmailAndPassword(email, ADMIN_PANEL_PASS), 12000); })
-      .catch(function(){ return withTimeout(auth.signInWithEmailAndPassword(email, pass), 12000); })
-      .catch(function(e){
-        var code = e && e.code;
-        if (code==='auth/user-not-found' || code==='auth/invalid-credential' || code==='auth/invalid-login-credentials'){
-          return withTimeout(auth.createUserWithEmailAndPassword(email, COMMON_PASS), 12000);
-        }
-        throw e;
-      });
-    return authFlow
-      .then(function(){ return withTimeout(db.collection('people').doc(email).get(), 12000); })
-      .then(function(doc){
-        if (doc.exists){
-          var p = doc.data();
-          return {email:email, name:p.name||'هشام ياسين', title:p.title||'مسؤول النظام', region:p.region||'الإدارة'};
-        }
-        return {email:ADMIN_EMAIL, name:'هشام ياسين', title:'مسؤول النظام', region:'الإدارة', isAdminBootstrap:true};
-      })
-      .catch(function(e){
-        if (typeof e === 'string') throw e;
-        throw authErrorText(e);
-      });
-  }
-
-  if (pass !== COMMON_PASS){
-    return Promise.reject('كلمة المرور غير صحيحة.');
-  }
-
-  var createdNow = false;
-  return signInOrProvision(email, COMMON_PASS)
-    .then(function(jc){
-      createdNow = jc;
-      return withTimeout(db.collection('people').doc(email).get(), 12000);
+function lookupByEmpId(rawId){
+  var targetId = normEmpId(rawId);
+  if (!targetId) return Promise.reject('يرجى إدخال الرقم الوظيفي.');
+  return ensurePortalSession()
+    .then(function(){
+      return withTimeout(db.collection('people').where('empId', '==', targetId).limit(1).get(), 12000);
     })
-    .then(function(doc){
-      if (doc.exists){
-        var p = doc.data();
-        return {email:email, name:p.name||email, title:p.title||'', region:p.region||''};
+    .then(function(snap){
+      if (!snap.empty){
+        var doc = snap.docs[0], p = doc.data();
+        return {
+          email: doc.id,
+          empId: normEmpId(p.empId || targetId),
+          name: p.name || doc.id,
+          title: p.title || '',
+          region: p.region || ''
+        };
       }
-      var cleanup = createdNow && auth.currentUser
-        ? auth.currentUser.delete().catch(function(){ return auth.signOut().catch(function(){}); })
-        : auth.signOut().catch(function(){});
-      return cleanup.then(function(){
-        throw 'الإيميل غير مسجل.';
+      return withTimeout(db.collection('people').get(), 12000).then(function(allSnap){
+        var found = null;
+        allSnap.forEach(function(d){
+          if (found) return;
+          var p = d.data();
+          if (normEmpId(p.empId) === targetId){
+            found = {
+              email: d.id,
+              empId: normEmpId(p.empId),
+              name: p.name || d.id,
+              title: p.title || '',
+              region: p.region || ''
+            };
+          }
+        });
+        if (found) return found;
+        throw 'الرقم الوظيفي غير مسجل في النظام. يرجى التأكد من الرقم أو التواصل مع الأدمن.';
       });
     })
     .catch(function(e){
@@ -1159,27 +1164,133 @@ function login(email, pass){
     });
 }
 
+$('stepIdForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var rawId = $('loginEmpId').value;
+  var err = $('loginErr'), warn = $('loginWarn'), btn = $('lookupBtn');
+  err.classList.add('hidden');
+  warn.classList.add('hidden');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> جاري التحقق…';
+  lookupByEmpId(rawId).then(function(person){
+    pendingPerson = person;
+    renderVerifyStep(person);
+    setLoginStep(2);
+  }).catch(function(msg){
+    err.textContent = msg;
+    err.classList.remove('hidden');
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = 'متابعة';
+  });
+});
+
+function renderVerifyStep(p){
+  $('verifyCard').innerHTML =
+    '<div class="verify-head">' +
+      '<div class="avatar">' + esc(initials(p.name)) + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<b>' + esc(p.name) + '</b>' +
+        '<span class="id-pill">الرقم الوظيفي: ' + esc(p.empId) + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="verify-rows">' +
+      '<div class="verify-row"><span>الاسم</span><b>' + esc(p.name) + '</b></div>' +
+      '<div class="verify-row"><span>البريد الإلكتروني</span><b dir="ltr">' + esc(p.email) + '</b></div>' +
+      (p.title ? '<div class="verify-row"><span>المسمى الوظيفي</span><b>' + esc(p.title) + '</b></div>' : '') +
+      (p.region ? '<div class="verify-row"><span>الإقليم</span><b>' + esc(p.region) + '</b></div>' : '') +
+    '</div>';
+}
+
+$('confirmDataYesBtn').addEventListener('click', function(){
+  if (!pendingPerson) return;
+  $('termsMiniMe').innerHTML =
+    '<div class="avatar">' + esc(initials(pendingPerson.name)) + '</div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<b>' + esc(pendingPerson.name) + ' <span style="color:var(--gold);font-size:12px">(' + esc(pendingPerson.empId) + ')</span></b>' +
+      '<span>' + esc(pendingPerson.email) + '</span>' +
+    '</div>';
+  $('agreeTermsChk').checked = false;
+  $('agreeLabel').classList.remove('checked');
+  $('enterRoomBtn').disabled = true;
+  $('termsErr').classList.add('hidden');
+  setLoginStep(3);
+});
+
+$('confirmDataNoBtn').addEventListener('click', function(){
+  pendingPerson = null;
+  setLoginStep(1);
+  $('loginEmpId').focus();
+  $('loginEmpId').select();
+  $('loginErr').classList.add('hidden');
+  $('loginWarn').textContent = 'تنبيه: إذا كانت البيانات لا تخصك، يُمنع المتابعة. يرجى إدخال رقمك الوظيفي الصحيح أو التواصل مع الأدمن لمراجعة البيانات.';
+  $('loginWarn').classList.remove('hidden');
+});
+
+$('agreeTermsChk').addEventListener('change', function(){
+  var ok = this.checked;
+  $('agreeLabel').classList.toggle('checked', ok);
+  $('enterRoomBtn').disabled = !ok;
+  if (ok) $('termsErr').classList.add('hidden');
+});
+
+$('termsBackBtn').addEventListener('click', function(){
+  setLoginStep(2);
+});
+
+$('enterRoomBtn').addEventListener('click', function(){
+  if (!pendingPerson) return;
+  if (!$('agreeTermsChk').checked){
+    $('termsErr').textContent = 'يرجى الموافقة على شروط الموقع أولاً.';
+    $('termsErr').classList.remove('hidden');
+    return;
+  }
+  var btn = $('enterRoomBtn');
+  var err = $('termsErr');
+  err.classList.add('hidden');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> جاري فتح الصفحة…';
+
+  var authFlow = (pendingPerson.email && pendingPerson.email.indexOf('@') > -1)
+    ? signInOrProvision(pendingPerson.email, COMMON_PASS).catch(function(){ return ensurePortalSession(); })
+    : ensurePortalSession();
+
+  authFlow.then(function(){
+    me = pendingPerson;
+    enterApp();
+  }).catch(function(e){
+    err.textContent = (typeof e === 'string') ? e : authErrorText(e);
+    err.classList.remove('hidden');
+  }).then(function(){
+    btn.disabled = !$('agreeTermsChk').checked;
+    btn.textContent = 'موافق — الدخول لاختيار الغرفة';
+  });
+});
+
 function authErrorText(e){
   var code = e && e.code;
   if (code==='auth/operation-not-allowed') return 'Email/Password غير مفعل في Firebase.';
-  if (code==='auth/user-not-found' || code==='auth/invalid-credential' || code==='auth/invalid-login-credentials' || code==='auth/wrong-password')
-    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
   if (code==='auth/too-many-requests') return 'حاول بعد قليل.';
   if (code==='permission-denied') return 'تحقق من Firestore Rules.';
   if (code==='auth/network-request-failed' || (e && e.message==='timeout')) return 'تعذر الاتصال.';
-  if (code==='auth/invalid-email') return 'البريد الإلكتروني غير صحيح.';
-  return 'تعذر تسجيل الدخول.';
+  return 'تعذر التحقق من البيانات.';
+}
+
+function updateMeChip(){
+  if (!me) return;
+  $('meAvatar').textContent = initials(me.name);
+  $('meName').textContent = me.name;
+  var metaParts = [];
+  if (me.empId) metaParts.push('ID: ' + me.empId);
+  var roleRegion = [me.title, me.region].filter(Boolean).join(' — ');
+  if (roleRegion) metaParts.push(roleRegion);
+  $('meMeta').textContent = metaParts.join(' • ') || me.email;
 }
 
 function enterApp(){
   $('loginView').classList.add('hidden');
   $('appView').classList.remove('hidden');
-  $('meAvatar').textContent = initials(me.name);
-  $('meName').textContent = me.name;
-  $('meMeta').textContent = [me.title, me.region].filter(Boolean).join(' — ') || me.email;
-  adminUnlocked = (me.email === ADMIN_EMAIL);
-  if (adminUnlocked) $('adminBtn').classList.remove('hidden');
-  else $('adminBtn').classList.add('hidden');
+  updateMeChip();
   startListeners();
   renderAll();
   window.scrollTo(0,0);
@@ -1194,12 +1305,10 @@ function startListeners(){
     snap.forEach(function(d){ var p = d.data(); p.email = d.id; people[d.id] = p; });
     if (me && people[me.email]){
       me.name = people[me.email].name || me.name;
+      me.empId = normEmpId(people[me.email].empId || me.empId);
       me.title = people[me.email].title || me.title;
       me.region = people[me.email].region || me.region;
-      me.isAdminBootstrap = false;
-      $('meAvatar').textContent = initials(me.name);
-      $('meName').textContent = me.name;
-      $('meMeta').textContent = [me.title, me.region].filter(Boolean).join(' — ');
+      updateMeChip();
     }
     setConn(true); renderAll();
   }, function(){ setConn(false); }));
@@ -1229,11 +1338,16 @@ function setConn(on){
 $('logoutBtn').addEventListener('click', function(){
   unsubs.forEach(function(u){ try{u();}catch(e){} });
   if (auth) auth.signOut().catch(function(){});
-  me = null; selection = []; adminUnlocked = false; editingEmail = null; lastPairedId = null;
+  me = null; pendingPerson = null; selection = []; lastPairedId = null;
   $('appView').classList.add('hidden');
-  $('adminPanel').classList.add('hidden');
   $('loginView').classList.remove('hidden');
-  $('loginPass').value = '';
+  $('loginEmpId').value = '';
+  $('loginErr').classList.add('hidden');
+  $('loginWarn').classList.add('hidden');
+  $('agreeTermsChk').checked = false;
+  $('agreeLabel').classList.remove('checked');
+  $('enterRoomBtn').disabled = true;
+  setLoginStep(1);
 });
 
 setInterval(function(){ if (me) updateLiveTimers(); }, 1000);
@@ -1309,7 +1423,6 @@ function renderAll(){
   renderWishStage(pairs);
   renderPairs(pairs);
   renderPicker(pairs);
-  if (adminUnlocked) renderAdmin(pairs);
 }
 
 function renderHero(pairs){
@@ -1507,7 +1620,7 @@ function renderPairs(pairs){
   sec.classList.remove('hidden');
   $('pairsGrid').innerHTML = list.map(function(r){
     var a = personOf(r.fromEmail), b = personOf(r.toEmail);
-    var canDissolve = (r.fromEmail===me.email || r.toEmail===me.email || adminUnlocked);
+    var canDissolve = (r.fromEmail===me.email || r.toEmail===me.email);
     return '<div class="pair-card"><div class="pair-names">' +
       '<div class="avatar" style="background:linear-gradient(135deg,#22c55e,#15803d)">' + esc(initials(a.name)) + '</div>' +
       '<div><b>' + esc(a.name) + '</b><div class="meta">' + esc([a.title,a.region].filter(Boolean).join(' — ')) + '</div></div>' +
@@ -1557,7 +1670,9 @@ function renderPicker(pairs){
     })
     .filter(function(p){
       if (!q) return true;
-      return (p.name+' '+(p.title||'')+' '+(p.region||'')+' '+p.email).toLowerCase().indexOf(q) !== -1;
+      var qn = normEmpId(q).toLowerCase();
+      return (p.name+' '+(p.empId||'')+' '+(p.title||'')+' '+(p.region||'')+' '+p.email).toLowerCase().indexOf(q) !== -1 ||
+             (qn && normEmpId(p.empId).toLowerCase().indexOf(qn) !== -1);
     });
 
   var wrap = $('peopleWrap');
@@ -1828,370 +1943,6 @@ function cancelOutgoing(){
       .catch(function(){ toast('تعذر التنفيذ.','bad'); });
   });
 }
-
-/* ================= Admin ================= */
-$('adminBtn').addEventListener('click', function(){
-  if (!me || me.email !== ADMIN_EMAIL) return;
-  adminUnlocked = true;
-  $('adminPanel').classList.toggle('hidden');
-  if (!$('adminPanel').classList.contains('hidden')){
-    renderAll();
-    $('adminPanel').scrollIntoView({behavior:'smooth'});
-  }
-});
-
-$('closeAdminBtn').addEventListener('click', function(){ $('adminPanel').classList.add('hidden'); });
-
-function ensureRegion(name){
-  name = String(name||'').trim();
-  if (!name) return Promise.resolve();
-  if (regions.some(function(r){ return r.name===name; })) return Promise.resolve();
-  return db.collection('regions').add({name:name, createdAt:Date.now()}).catch(function(){});
-}
-
-function upsertPerson(p){
-  return db.collection('people').doc(p.email).set({
-    name:p.name, email:p.email, title:p.title||'', region:p.region||'', updatedAt:Date.now()
-  }, {merge:true});
-}
-
-$('addPersonForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var p = {
-    name: $('apName').value.trim(),
-    email: normEmail($('apEmail').value),
-    title: $('apTitle').value.trim(),
-    region: $('apRegion').value.trim()
-  };
-  if (!p.name || p.email.indexOf('@')===-1){ toast('بيانات غير مكتملة.','bad'); return; }
-  var existed = !!people[p.email];
-  ensureRegion(p.region).then(function(){ return upsertPerson(p); })
-    .then(function(){ toast(existed ? 'تم التحديث.' : 'تمت الإضافة.', 'good'); resetPersonForm(); })
-    .catch(function(){ toast('تعذر الحفظ.','bad'); });
-});
-
-function resetPersonForm(){
-  editingEmail = null;
-  $('addPersonForm').reset();
-  $('apEmail').readOnly = false;
-  $('personFormTitle').textContent = 'إضافة شخص';
-  $('apSubmitBtn').textContent = 'إضافة';
-  $('apCancelEdit').classList.add('hidden');
-}
-$('apCancelEdit').addEventListener('click', resetPersonForm);
-
-$('addRegionForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var name = $('arName').value.trim();
-  if (!name) return;
-  if (allRegionNames().indexOf(name) > -1){ toast('موجود بالفعل.','bad'); return; }
-  ensureRegion(name).then(function(){ toast('تمت الإضافة.', 'good'); e.target.reset(); });
-});
-
-function renderAdmin(pairs){
-  $('regionOptions').innerHTML = allRegionNames().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
-
-  $('adminRegions').innerHTML = allRegionNames().map(function(name){
-    var count = Object.keys(people).filter(function(e){ return people[e].region===name; }).length;
-    return '<span class="chip" style="display:inline-flex;gap:8px;align-items:center">' + esc(name) +
-      ' <span style="color:var(--gold)">(' + count + ')</span>' +
-      '<button type="button" data-del-region="' + esc(name) + '" ' +
-      'style="border:0;background:rgba(244,63,94,.25);color:#fecdd3;border-radius:50%;width:24px;height:24px;font-weight:900">×</button></span>';
-  }).join('') || '<span style="color:var(--muted)">—</span>';
-  $('adminRegions').querySelectorAll('[data-del-region]').forEach(function(b){
-    b.onclick = function(){ deleteRegion(b.getAttribute('data-del-region')); };
-  });
-
-  var q = ($('adminSearch').value || '').trim().toLowerCase();
-  var list = Object.keys(people).map(function(e){ return people[e]; })
-    .filter(function(p){ return !q || (p.name+' '+p.email+' '+(p.title||'')+' '+(p.region||'')).toLowerCase().indexOf(q) > -1; })
-    .sort(function(a,b){
-      return String(a.region||'').localeCompare(String(b.region||''),'ar') ||
-             String(a.name).localeCompare(String(b.name),'ar');
-    });
-  $('peopleCount').textContent = '(' + Object.keys(people).length + ')';
-  $('adminPeopleBody').innerHTML = list.map(function(p){
-    return '<tr><td data-l="الاسم"><b>' + esc(p.name) + '</b></td>' +
-      '<td data-l="الإيميل" dir="ltr" style="text-align:left">' + esc(p.email) + '</td>' +
-      '<td data-l="التايتل">' + esc(p.title||'—') + '</td>' +
-      '<td data-l="الإقليم">' + esc(p.region||'—') + '</td>' +
-      '<td data-l="الحالة">' + statusBadgeFor(p.email, pairs) + '</td>' +
-      '<td data-l=""><div style="display:flex;gap:6px">' +
-      '<button class="btn ghost xs" type="button" data-edit-person="' + esc(p.email) + '">تعديل</button>' +
-      '<button class="btn red xs" type="button" data-del-person="' + esc(p.email) + '">حذف</button>' +
-      '</div></td></tr>';
-  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">—</td></tr>';
-
-  $('adminPeopleBody').querySelectorAll('[data-edit-person]').forEach(function(b){
-    b.onclick = function(){
-      var p = people[b.getAttribute('data-edit-person')];
-      if (!p) return;
-      editingEmail = p.email;
-      $('apName').value = p.name || '';
-      $('apEmail').value = p.email;
-      $('apEmail').readOnly = true;
-      $('apTitle').value = p.title || '';
-      $('apRegion').value = p.region || '';
-      $('personFormTitle').textContent = 'تعديل: ' + p.name;
-      $('apSubmitBtn').textContent = 'حفظ';
-      $('apCancelEdit').classList.remove('hidden');
-      $('addPersonForm').scrollIntoView({behavior:'smooth', block:'center'});
-    };
-  });
-  $('adminPeopleBody').querySelectorAll('[data-del-person]').forEach(function(b){
-    b.onclick = function(){ deletePerson(b.getAttribute('data-del-person')); };
-  });
-
-  var live = requests.filter(function(r){ return r.status==='pending'||r.status==='accepted'||r.status==='confirmed'; })
-    .sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
-  var now = Date.now();
-  $('adminReqBody').innerHTML = live.map(function(r){
-    var view = reqStatusView(r);
-    var deadlineHtml = view.deadline
-      ? '<span class="timer-pill" data-deadline="' + view.deadline + '">⏱ ' + fmtClock(view.deadline - now) + '</span>'
-      : (r.status==='confirmed' ? esc(fmtDate(r.confirmedAt)) : '—');
-    var actBtn = r.status==='confirmed'
-      ? '<button class="btn red xs" type="button" data-admin-dissolve="' + r.id + '">فض</button>'
-      : '<button class="btn red xs" type="button" data-cancel-req="' + r.id + '">إلغاء</button>';
-    return '<tr><td data-l="من"><b>' + esc(personOf(r.fromEmail).name) + '</b></td>' +
-      '<td data-l="إلى"><b>' + esc(personOf(r.toEmail).name) + '</b></td>' +
-      '<td data-l="الرغبة">' + r.rank + '</td>' +
-      '<td data-l="الحالة">' + view.badge + '</td>' +
-      '<td data-l="المهلة">' + deadlineHtml + '</td>' +
-      '<td data-l="">' + actBtn + '</td></tr>';
-  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">—</td></tr>';
-
-  $('adminReqBody').querySelectorAll('[data-cancel-req]').forEach(function(b){
-    b.onclick = function(){
-      db.collection('requests').doc(b.getAttribute('data-cancel-req'))
-        .update({status:'cancelled', closedAt:Date.now()})
-        .then(function(){ toast('تم الإلغاء.'); })
-        .catch(function(){ toast('تعذر التنفيذ.','bad'); });
-    };
-  });
-  $('adminReqBody').querySelectorAll('[data-admin-dissolve]').forEach(function(b){
-    b.onclick = function(){
-      var r = requests.filter(function(x){ return x.id===b.getAttribute('data-admin-dissolve'); })[0];
-      if (r) dissolvePair(r);
-    };
-  });
-}
-$('adminSearch').addEventListener('input', renderAll);
-
-function deleteRegion(name){
-  var count = Object.keys(people).filter(function(e){ return people[e].region===name; }).length;
-  if (count){ toast('الإقليم غير فارغ.','bad'); return; }
-  confirmModal('حذف إقليم', '<b style="color:var(--txt)">' + esc(name) + '</b>', 'حذف', true)
-    .then(function(ok){
-      if (!ok) return;
-      var docs = regions.filter(function(r){ return r.name===name; });
-      var batch = db.batch();
-      docs.forEach(function(r){ batch.delete(db.collection('regions').doc(r.id)); });
-      batch.commit().then(function(){ toast('تم الحذف.','good'); })
-        .catch(function(){ toast('تعذر الحذف.','bad'); });
-    });
-}
-
-function deletePerson(email){
-  var p = personOf(email);
-  confirmModal('حذف شخص', '<b style="color:var(--txt)">' + esc(p.name) + '</b>', 'حذف', true).then(function(ok){
-    if (!ok) return;
-    var batch = db.batch();
-    batch.delete(db.collection('people').doc(email));
-    requests.filter(function(r){ return r.fromEmail===email || r.toEmail===email; })
-      .forEach(function(r){ batch.delete(db.collection('requests').doc(r.id)); });
-    batch.commit().then(function(){ toast('تم الحذف.', 'good'); })
-      .catch(function(){ toast('تعذر الحذف.','bad'); });
-  });
-}
-
-$('clearReqsBtn').addEventListener('click', function(){
-  if (!requests.length) return;
-  confirmModal('تصفير الطلبات', '(' + requests.length + ')', 'تأكيد', true).then(function(ok){
-    if (!ok) return;
-    deleteRefsChunked(requests.map(function(r){ return db.collection('requests').doc(r.id); }))
-      .then(function(){ selection=[]; toast('تم التصفير.','good'); })
-      .catch(function(){ toast('تعذر التنفيذ.','bad'); });
-  });
-});
-
-$('deleteAllBtn').addEventListener('click', function(){
-  var total = Object.keys(people).length;
-  if (!total && !requests.length) return;
-  confirmModal('حذف الكل', '(' + total + ')', 'حذف الكل', true).then(function(ok){
-    if (!ok) return;
-    var refs = Object.keys(people).map(function(e){ return db.collection('people').doc(e); })
-      .concat(requests.map(function(r){ return db.collection('requests').doc(r.id); }));
-    deleteRefsChunked(refs)
-      .then(function(){ selection=[]; toast('تم الحذف.','good'); })
-      .catch(function(){ toast('تعذر التنفيذ.','bad'); });
-  });
-});
-
-function deleteRefsChunked(refs){
-  var chain = Promise.resolve();
-  for (var i=0;i<refs.length;i+=400){
-    (function(slice){
-      chain = chain.then(function(){
-        var batch = db.batch();
-        slice.forEach(function(ref){ batch.delete(ref); });
-        return batch.commit();
-      });
-    })(refs.slice(i,i+400));
-  }
-  return chain;
-}
-
-/* ================= Excel ================= */
-var dz = $('excelDropzone');
-dz.addEventListener('click', function(){ $('excelInput').click(); });
-dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('over'); });
-dz.addEventListener('dragleave', function(){ dz.classList.remove('over'); });
-dz.addEventListener('drop', function(e){
-  e.preventDefault(); dz.classList.remove('over');
-  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]);
-});
-
-$('templateBtn').addEventListener('click', function(){
-  var rows = [
-    ['الاسم','الإيميل','التايتل','الإقليم'],
-    ['مثال','example@deraah.com.sa','مدير فرع','الرياض']
-  ];
-  if (window.XLSX){
-    var ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{wch:26},{wch:32},{wch:20},{wch:18}];
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'الأشخاص');
-    XLSX.writeFile(wb, 'قالب-رغبات-الغرف.xlsx');
-  } else {
-    var csv = '\uFEFF' + rows.map(function(r){ return r.join(','); }).join('\n');
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download = 'قالب-رغبات-الغرف.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-  }
-  toast('تم التحميل.','good');
-});
-
-$('excelInput').addEventListener('change', function(e){
-  var file = e.target.files[0];
-  e.target.value = '';
-  if (file) handleExcelFile(file);
-});
-
-function handleExcelFile(file){
-  if (!window.XLSX){ toast('تعذر التحميل.','bad'); return; }
-  var reader = new FileReader();
-  reader.onload = function(ev){
-    try {
-      var wb = XLSX.read(new Uint8Array(ev.target.result), {type:'array'});
-      var ws = wb.Sheets[wb.SheetNames[0]];
-      importRows(XLSX.utils.sheet_to_json(ws, {header:1, defval:''}));
-    } catch(err){ toast('ملف غير صالح.','bad'); }
-  };
-  reader.readAsArrayBuffer(file);
-}
-
-function importRows(rows){
-  if (!rows.length){ toast('الملف فارغ.','bad'); return; }
-  var headerMap = [
-    {key:'name',   words:['الاسم','اسم','name','full name']},
-    {key:'email',  words:['الإيميل','الايميل','إيميل','ايميل','البريد','البريد الإلكتروني','email','e-mail','mail']},
-    {key:'title',  words:['التايتل','تايتل','المسمى','المسمى الوظيفي','الوظيفة','title','job','role']},
-    {key:'region', words:['الإقليم','الاقليم','إقليم','اقليم','المنطقة','المنطقه','region','area']}
-  ];
-  var colIdx = {name:0, email:1, title:2, region:3};
-  var first = rows[0].map(function(c){ return String(c).trim().toLowerCase(); });
-  var hasHeader = false;
-  headerMap.forEach(function(h){
-    first.forEach(function(cell,i){
-      if (h.words.indexOf(cell) > -1){ colIdx[h.key]=i; hasHeader=true; }
-    });
-  });
-  var data = hasHeader ? rows.slice(1) : rows;
-  var added=0, updated=0, skipped=0, seen={}, jobs=[];
-  data.forEach(function(row){
-    var p = {
-      name: String(row[colIdx.name]||'').trim(),
-      email: normEmail(row[colIdx.email]),
-      title: String(row[colIdx.title]||'').trim(),
-      region: String(row[colIdx.region]||'').trim()
-    };
-    if (!p.name && !p.email) return;
-    if (!p.name || p.email.indexOf('@')===-1 || p.name.indexOf('مثال')===0 || p.email.indexOf('example')===0){
-      skipped++; return;
-    }
-    if (seen[p.email]){ skipped++; return; }
-    seen[p.email]=1;
-    if (people[p.email]) updated++; else added++;
-    jobs.push(p);
-  });
-  if (!jobs.length){
-    $('importResult').innerHTML = '<div class="err">لا توجد صفوف صالحة.</div>';
-    return;
-  }
-  $('importResult').innerHTML = '<div class="warn-note">جاري الاستيراد…</div>';
-  var regionNames = {};
-  jobs.forEach(function(p){ if (p.region) regionNames[p.region]=1; });
-  Promise.all(Object.keys(regionNames).map(ensureRegion)).then(function(){
-    var chain = Promise.resolve();
-    for (var i=0;i<jobs.length;i+=400){
-      (function(slice){
-        chain = chain.then(function(){
-          var batch = db.batch();
-          slice.forEach(function(p){
-            batch.set(db.collection('people').doc(p.email), {
-              name:p.name, email:p.email, title:p.title, region:p.region, updatedAt:Date.now()
-            }, {merge:true});
-          });
-          return batch.commit();
-        });
-      })(jobs.slice(i,i+400));
-    }
-    return chain;
-  }).then(function(){
-    $('importResult').innerHTML = '<div class="ok-note">إضافة: ' + added +
-      (updated ? ' • تحديث: ' + updated : '') + (skipped ? ' • تخطي: ' + skipped : '') + '</div>';
-    toast('تم الاستيراد.','good');
-  }).catch(function(){
-    $('importResult').innerHTML = '<div class="err">تعذر الاستيراد.</div>';
-  });
-}
-
-$('exportBtn').addEventListener('click', function(){
-  var pairs = pairedMap();
-  var seen = {}, pairRows = [['الشخص الأول','التايتل','الإقليم','الشخص الثاني','التايتل','الإقليم','التاريخ']];
-  Object.keys(pairs).forEach(function(email){
-    var r = pairs[email].request;
-    if (seen[r.id]) return; seen[r.id]=1;
-    var a = personOf(r.fromEmail), b = personOf(r.toEmail);
-    pairRows.push([a.name,a.title||'',a.region||'',b.name,b.title||'',b.region||'',fmtDate(r.confirmedAt)]);
-  });
-  var freeRows = [['الاسم','الإيميل','التايتل','الإقليم','الحالة']];
-  Object.keys(people).forEach(function(email){
-    if (pairs[email]) return;
-    var p = people[email];
-    var waiting = requests.some(function(r){
-      return (r.fromEmail===email||r.toEmail===email) && (r.status==='pending'||r.status==='accepted');
-    });
-    freeRows.push([p.name,email,p.title||'',p.region||'',waiting?'قيد الانتظار':'متاح']);
-  });
-  var reqRows = [['من','إلى','الرغبة','الحالة','الإرسال','التأكيد']];
-  var statusAr = {pending:'بانتظار الرد',accepted:'معلقة',confirmed:'مؤكدة',
-    rejected:'مرفوض',expired:'انتهت المهلة',superseded:'مغلق',cancelled:'ملغي',dissolved:'تم الفض'};
-  requests.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(r){
-    reqRows.push([personOf(r.fromEmail).name, personOf(r.toEmail).name, r.rank,
-      statusAr[r.status]||r.status, fmtDate(r.createdAt), r.confirmedAt?fmtDate(r.confirmedAt):'']);
-  });
-  if (window.XLSX){
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pairRows), 'الغرف المؤكدة');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(freeRows), 'بدون غرفة');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(reqRows), 'الطلبات');
-    XLSX.writeFile(wb, 'نتيجة-رغبات-الغرف.xlsx');
-    toast('تم التصدير.','good');
-  }
-});
 
 })();
 </script>
