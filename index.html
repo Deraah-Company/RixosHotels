@@ -415,18 +415,23 @@
   }
   .stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .stage-head h3{margin:0;font-size:17px;font-weight:900}
-  .slots-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
-  @media(max-width:920px){.slots-grid{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:520px){.slots-grid{grid-template-columns:1fr}}
+  .slots-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:560px){.slots-grid{grid-template-columns:1fr}}
 
   .wish-slot{
-    position:relative;min-height:96px;border-radius:18px;padding:11px 13px;
-    border:2px dashed rgba(255,255,255,.2);
-    background:rgba(255,255,255,.04);
+    position:relative;min-height:102px;border-radius:18px;padding:12px 14px;
+    border:2px dashed rgba(255,255,255,.22);
+    background:rgba(255,255,255,.045);
     display:flex;flex-direction:column;justify-content:center;
+    cursor:pointer;
     transition:transform .2s var(--spring), border-color .2s, background .2s, box-shadow .2s;
   }
-  .wish-slot[data-slot="0"]{border-color:rgba(245,194,107,.45)}
+  .wish-slot:not(.filled):hover{
+    border-color:rgba(255,85,168,.72);
+    background:rgba(233,30,127,.11);
+    transform:translateY(-2px);
+  }
+  .wish-slot[data-slot="0"]{border-color:rgba(245,194,107,.5)}
   .wish-slot.drop-hover{
     transform:scale(1.03);
     border-style:solid;border-color:var(--pink2)!important;
@@ -447,7 +452,7 @@
   .wish-slot.drag-source{opacity:.35;transform:scale(.96)}
   @keyframes slotPop{0%{transform:scale(.9);opacity:.5}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
 
-  .slot-num{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--muted);margin-bottom:6px}
+  .slot-num{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:var(--muted);margin-bottom:6px}
   .slot-num i{
     font-style:normal;width:23px;height:23px;border-radius:8px;
     display:inline-flex;align-items:center;justify-content:center;
@@ -456,7 +461,44 @@
   .wish-slot[data-slot="0"] .slot-num i{background:linear-gradient(135deg,var(--gold),#d97706);color:#1f1103}
   .wish-slot.filled .slot-num i{background:linear-gradient(135deg,var(--pink),#b3125f);color:#fff}
   .wish-slot.filled[data-slot="0"] .slot-num i{background:linear-gradient(135deg,var(--gold),#d97706);color:#1f1103}
-  .slot-empty-icon{font-size:22px;color:rgba(255,255,255,.22);text-align:center;line-height:1}
+  .slot-empty-wrap{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13.5px;font-weight:700;padding:4px 0}
+  .slot-empty-icon{
+    width:30px;height:30px;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.1);color:var(--gold);font-size:19px;font-weight:900;line-height:1;
+  }
+
+  /* ---------- Slot Picker Modal ---------- */
+  .modal.picker-modal{width:min(560px,100%);display:flex;flex-direction:column;gap:12px}
+  .pm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pm-head h3{margin:0;font-size:19px;font-weight:900}
+  .pm-close{
+    width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.08);color:var(--txt);font-size:16px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .pm-close:hover{background:rgba(244,63,94,.28);border-color:rgba(251,113,133,.55)}
+  .pm-chips{display:flex;gap:6px;flex-wrap:wrap;max-height:82px;overflow-y:auto}
+  .pm-chips .chip{min-height:32px;padding:4px 12px;font-size:12.5px}
+  .pm-list{
+    display:flex;flex-direction:column;gap:8px;
+    max-height:46dvh;overflow-y:auto;padding-left:4px;
+  }
+  .pm-item{
+    width:100%;text-align:right;padding:11px 13px;border-radius:15px;
+    background:rgba(255,255,255,.06);border:1.5px solid var(--line);
+    display:flex;align-items:center;gap:11px;transition:all .16s var(--spring);
+  }
+  .pm-item:hover{
+    background:rgba(233,30,127,.18);border-color:var(--pink2);transform:translateY(-1px);
+  }
+  .pm-item.is-picked{
+    background:rgba(245,194,107,.14);border-color:rgba(245,194,107,.65);
+  }
+  .pm-item .avatar{width:40px;height:40px;font-size:14px}
+  .pm-item .pm-info{flex:1;min-width:0}
+  .pm-item b{display:block;font-size:15px;line-height:1.35}
+  .pm-item span{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
 
   .slot-person{display:flex;align-items:center;gap:10px}
   .slot-person .avatar{width:36px;height:36px;font-size:13.5px}
@@ -767,7 +809,7 @@
   <section class="wish-stage glass-strong hidden" id="wishStage">
     <div class="stage-head">
       <h3>ترتيب الرغبات</h3>
-      <span class="badge pink" id="selCounter">0 / 4</span>
+      <span class="badge pink" id="selCounter">0 / 2</span>
     </div>
     <div class="slots-grid" id="wishSlots"></div>
     <div class="stage-actions">
@@ -818,7 +860,7 @@ document.querySelectorAll('.brand-logo').forEach(function(img){ img.src = DERAAH
 var PORTAL_LOOKUP_EMAIL = 'rixos.portal.lookup@deraah-system.com';
 var COMMON_PASS         = 'Deraah@2027';
 var EXPIRY_MS           = 3 * 60 * 60 * 1000;
-var MAX_PICKS           = 4;
+var MAX_PICKS           = 2;
 
 var firebaseConfig = {
   apiKey: "AIzaSyBBG6ybPkGE7GsFZo5X_bfh06QpjqKTgsU",
@@ -1538,6 +1580,98 @@ function renderOutgoing(pairs){
 }
 
 /* ---------- Wish Stage ---------- */
+function openSlotPickerModal(slotIdx){
+  var pairs = pairedMap();
+  if (pairs[me.email] || hasLiveOutgoing() || !people[me.email]) return;
+  var slotLabels = ['رغبة ١', 'رغبة ٢'];
+  var isChanging = !!selection[slotIdx];
+  var modalRegion = 'الكل';
+
+  $('modalRoot').innerHTML =
+    '<div class="overlay" id="overlay"><div class="modal picker-modal glass-strong" role="dialog" aria-modal="true">' +
+      '<div class="pm-head">' +
+        '<h3>' + (isChanging ? 'تغيير ' : 'اختيار ') + slotLabels[slotIdx] + '</h3>' +
+        '<button type="button" class="pm-close" id="pmCloseBtn" aria-label="إغلاق">✕</button>' +
+      '</div>' +
+      '<input type="text" id="pmSearch" placeholder="ابحث بالاسم أو الرقم الوظيفي أو التايتل أو الإقليم…">' +
+      '<div class="pm-chips" id="pmRegionChips"></div>' +
+      '<div class="pm-list" id="pmList"></div>' +
+    '</div></div>';
+
+  $('overlay').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+  $('pmCloseBtn').onclick = closeModal;
+
+  function renderModalList(){
+    var rNames = allRegionNames();
+    $('pmRegionChips').innerHTML = ['الكل'].concat(rNames).map(function(name){
+      return '<button type="button" class="chip' + (modalRegion===name?' active':'') + '" data-pm-reg="' + esc(name) + '">' + esc(name) + '</button>';
+    }).join('');
+    $('pmRegionChips').querySelectorAll('[data-pm-reg]').forEach(function(ch){
+      ch.onclick = function(){ modalRegion = ch.getAttribute('data-pm-reg'); renderModalList(); };
+    });
+
+    var q = ($('pmSearch').value || '').trim().toLowerCase();
+    var qn = normEmpId(q).toLowerCase();
+    var avail = Object.keys(people).map(function(e){ return people[e]; })
+      .filter(function(p){ return p.email !== me.email && !pairs[p.email]; })
+      .filter(function(p){ return modalRegion==='الكل' || (p.region||'بدون إقليم')===modalRegion; })
+      .filter(function(p){
+        if (!q) return true;
+        return (p.name+' '+(p.empId||'')+' '+(p.title||'')+' '+(p.region||'')+' '+p.email).toLowerCase().indexOf(q) !== -1 ||
+               (qn && normEmpId(p.empId).toLowerCase().indexOf(qn) !== -1);
+      })
+      .sort(function(a,b){
+        return String(a.region||'').localeCompare(String(b.region||''),'ar') ||
+               String(a.name).localeCompare(String(b.name),'ar');
+      });
+
+    if (!avail.length){
+      $('pmList').innerHTML = '<div class="empty" style="padding:20px"><b>لا توجد نتائج متاحة</b></div>';
+      return;
+    }
+
+    $('pmList').innerHTML = avail.map(function(p){
+      var pickedIdx = selection.indexOf(p.email);
+      var tag = pickedIdx > -1
+        ? '<span class="badge pink">مختار في ' + slotLabels[pickedIdx] + '</span>'
+        : '<span class="badge blue">اختيار</span>';
+      return '<button type="button" class="pm-item' + (pickedIdx>-1?' is-picked':'') + '" data-pm-pick="' + esc(p.email) + '">' +
+        '<div class="avatar">' + esc(initials(p.name)) + '</div>' +
+        '<div class="pm-info"><b>' + esc(p.name) + '</b>' +
+        '<span>' + esc([p.title, p.region].filter(Boolean).join(' — ') || '—') + '</span></div>' +
+        tag + '</button>';
+    }).join('');
+
+    $('pmList').querySelectorAll('[data-pm-pick]').forEach(function(btn){
+      btn.onclick = function(){
+        var chosenEmail = btn.getAttribute('data-pm-pick');
+        var existingIdx = selection.indexOf(chosenEmail);
+        if (existingIdx > -1){
+          if (existingIdx !== slotIdx && slotIdx < selection.length){
+            var tmp = selection[slotIdx];
+            selection[slotIdx] = chosenEmail;
+            selection[existingIdx] = tmp;
+          } else if (existingIdx !== slotIdx){
+            selection.splice(existingIdx, 1);
+            selection.push(chosenEmail);
+          }
+        } else if (slotIdx < selection.length){
+          selection[slotIdx] = chosenEmail;
+        } else {
+          selection.push(chosenEmail);
+        }
+        if (selection.length > MAX_PICKS) selection.length = MAX_PICKS;
+        closeModal();
+        renderAll();
+      };
+    });
+  }
+
+  $('pmSearch').addEventListener('input', renderModalList);
+  renderModalList();
+  setTimeout(function(){ var s = $('pmSearch'); if (s) s.focus(); }, 40);
+}
+
 function renderWishStage(pairs){
   var canPick = !pairs[me.email] && !hasLiveOutgoing() && !!people[me.email];
   var stage = $('wishStage');
@@ -1545,13 +1679,13 @@ function renderWishStage(pairs){
   stage.classList.remove('hidden');
   $('selCounter').textContent = selection.length + ' / ' + MAX_PICKS;
 
-  var slotLabels = ['رغبة ١', 'رغبة ٢', 'رغبة ٣', 'رغبة ٤'];
+  var slotLabels = ['رغبة ١', 'رغبة ٢'];
   var html = '';
   for (var i=0;i<MAX_PICKS;i++){
     var email = selection[i];
     if (email){
       var p = personOf(email);
-      html += '<div class="wish-slot filled" data-slot="' + i + '" data-slot-email="' + esc(email) + '">' +
+      html += '<div class="wish-slot filled" data-slot="' + i + '" data-slot-email="' + esc(email) + '" title="اضغط للتغيير أو اسحب لإعادة الترتيب">' +
         '<div class="slot-ctrls">' +
         (i > 0 ? '<button type="button" class="slot-ctrl" data-move-up="' + i + '">▲</button>' : '') +
         (i < selection.length - 1 ? '<button type="button" class="slot-ctrl" data-move-dn="' + i + '">▼</button>' : '') +
@@ -1563,13 +1697,23 @@ function renderWishStage(pairs){
         '<div class="sp-info"><b>' + esc(p.name) + '</b><span>' + esc([p.title,p.region].filter(Boolean).join(' • ') || '—') + '</span></div>' +
         '</div></div>';
     } else {
-      html += '<div class="wish-slot" data-slot="' + i + '">' +
+      html += '<div class="wish-slot" data-slot="' + i + '" role="button" tabindex="0">' +
         '<div class="slot-num"><i>' + (i+1) + '</i><span>' + slotLabels[i] + '</span></div>' +
-        '<div class="slot-empty-icon">+</div>' +
+        '<div class="slot-empty-wrap"><span class="slot-empty-icon">+</span><span>اضغط للاختيار أو اسحب زميلاً هنا</span></div>' +
         '</div>';
     }
   }
   $('wishSlots').innerHTML = html;
+
+  $('wishSlots').querySelectorAll('.wish-slot:not(.filled)').forEach(function(slot){
+    slot.onclick = function(){ openSlotPickerModal(Number(slot.getAttribute('data-slot'))); };
+    slot.onkeydown = function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        openSlotPickerModal(Number(slot.getAttribute('data-slot')));
+      }
+    };
+  });
 
   $('wishSlots').querySelectorAll('[data-move-up]').forEach(function(b){
     b.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
@@ -1738,7 +1882,7 @@ function togglePick(email){
   if (idx > -1){
     selection.splice(idx, 1);
   } else {
-    if (selection.length >= MAX_PICKS){ toast('الحد الأقصى ٤ رغبات.','bad'); return; }
+    if (selection.length >= MAX_PICKS){ toast('الحد الأقصى رغبتان فقط.','bad'); return; }
     selection.push(email);
   }
   renderAll();
@@ -1828,6 +1972,7 @@ function finishDrag(e){
 
   if (!d.started){
     if (d.sourceType === 'grid') togglePick(d.email);
+    else if (d.sourceType === 'slot') openSlotPickerModal(d.sourceIndex);
     else if (pendingRender) renderAll();
     return;
   }
@@ -1858,7 +2003,7 @@ function finishDrag(e){
     }
   } else if (overStage && d.sourceType === 'grid'){
     if (selection.indexOf(d.email) === -1){
-      if (selection.length >= MAX_PICKS) toast('الحد الأقصى ٤ رغبات.','bad');
+      if (selection.length >= MAX_PICKS) toast('الحد الأقصى رغبتان فقط.','bad');
       else { selection.push(d.email); renderAll(); }
     } else if (pendingRender) renderAll();
   } else if (d.sourceType === 'slot' && !overStage){
