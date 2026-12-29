@@ -486,50 +486,52 @@
     box-shadow:0 0 0 2px rgba(228,196,126,.28);
   }
 
-  /* ===== PURE FULLSCREEN STAGE MODE (ONLY TIMER — ZERO CONTROLS!) ===== */
+  /* ===== PURE FULLSCREEN STAGE MODE (ONLY THE TIMER — ZERO TEXT, ZERO CONTROLS!) ===== */
   body.stage-mode{overflow:hidden}
   body.stage-mode .app{
-    max-width:none;width:100vw;height:100dvh;padding:16px 28px 22px;gap:12px;
+    max-width:none;width:100vw;height:100dvh;padding:12px 24px 18px;gap:8px;
   }
   body.stage-mode .controls-grid,
   body.stage-mode .shortcuts-hint,
-  body.stage-mode .stage-dock-fade{display:none!important}
+  body.stage-mode .stage-dock-fade,
+  body.stage-mode .session-bar,
+  body.stage-mode .clock-sub,
+  body.stage-mode .energy-bar-wrap,
+  body.stage-mode .dig-unit span,
+  body.stage-mode .blk-pair span.blk-lbl,
+  body.stage-mode .brand-meta,
+  body.stage-mode .brand-sep{display:none!important}
   body.stage-mode .brand-bar{
-    background:rgba(42,4,23,.48);padding:9px 22px;transition:opacity .4s ease;
+    background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    padding:4px 8px;transition:opacity .4s ease;
   }
-  body.stage-mode.idle-ui .brand-bar{opacity:.38}
+  body.stage-mode.idle-ui .brand-bar{opacity:.22}
   body.stage-mode .brand-bar:hover{opacity:1}
   body.stage-mode .stage-card{
-    background:rgba(42,4,23,.42);border-radius:30px;padding:20px 28px 26px;gap:20px;
+    background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    padding:0;gap:0;
   }
-  body.stage-mode .session-title-input{
-    font-size:clamp(1.4rem, 2.8vw, 2.2rem);padding:6px 24px;width:min(760px, 88vw);
-    border-color:transparent;background:transparent;pointer-events:none;
-  }
+  body.stage-mode .stage-card::after{display:none}
   body.stage-mode .dial-wrap{
-    width:min(620px, 64vh, 86vw);
+    width:min(740px, 78vh, 90vw);
   }
   body.stage-mode .clock-digits{
-    font-size:clamp(5.8rem, 19vh, 13.5rem);
+    font-size:clamp(6.5rem, 23vh, 16rem);
   }
-  body.stage-mode .clock-sub{font-size:20px}
   body.stage-mode .dig-box{
-    min-width:clamp(210px, 28vw, 370px);padding:clamp(26px, 4.5vh, 48px) clamp(24px, 3vw, 46px);
-    font-size:clamp(6.8rem, 23vh, 16rem);border-radius:36px;border-width:3px;
+    min-width:clamp(240px, 34vw, 440px);padding:clamp(34px, 6vh, 64px) clamp(28px, 3.5vw, 56px);
+    font-size:clamp(8rem, 29vh, 20rem);border-radius:42px;border-width:3px;
   }
-  body.stage-mode .dig-colon{font-size:clamp(6rem, 20vh, 14rem);margin-bottom:44px}
-  body.stage-mode .dig-unit span,
-  body.stage-mode .blk-pair span.blk-lbl{font-size:20px}
+  body.stage-mode .dig-colon{font-size:clamp(7rem, 25vh, 17rem);margin-bottom:0}
   body.stage-mode .flip-card{
-    width:clamp(118px, 15.5vw, 205px);height:clamp(176px, 30vh, 305px);
-    font-size:clamp(6.8rem, 22vh, 15rem);border-radius:26px;
+    width:clamp(132px, 18.5vw, 245px);height:clamp(200px, 38vh, 380px);
+    font-size:clamp(8rem, 28vh, 19rem);border-radius:30px;
   }
-  body.stage-mode .fc-top, body.stage-mode .fc-flap-top{border-radius:26px 26px 0 0;border-width:2.5px}
-  body.stage-mode .fc-bottom, body.stage-mode .fc-flap-bottom{border-radius:0 0 26px 26px;border-width:2.5px}
+  body.stage-mode .fc-top, body.stage-mode .fc-flap-top{border-radius:30px 30px 0 0;border-width:3px}
+  body.stage-mode .fc-bottom, body.stage-mode .fc-flap-bottom{border-radius:0 0 30px 30px;border-width:3px}
   body.stage-mode .minimal-digits{
-    font-size:clamp(8rem, 30vh, 21rem);
+    font-size:clamp(9.5rem, 36vh, 26rem);
   }
-  body.stage-mode .energy-bar-wrap{width:min(820px, 82%);height:14px}
 
   /* Embed mode inside admin iframe */
   body.embed-mode .app{padding:8px 6px 16px}
@@ -731,11 +733,11 @@
       </form>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">أصوات وموسيقى حقيقية مفتوحة المصدر (20 د = بناء 🏗️ • 3 د = سوق 🏪)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">أصوات وموسيقى حقيقية مفتوحة المصدر (20 د = بناء 🏗️ • 3 د = سوق بورصة 📈)</div>
         <div class="audio-modes" id="audioModes">
           <button type="button" class="amode-btn" data-amode="adrenaline">🔥 موسيقى أدرينالين</button>
           <button type="button" class="amode-btn" data-amode="construction">🏗️ موقع بناء حقيقي</button>
-          <button type="button" class="amode-btn active" data-amode="market">🏪 دوشة سوق حقيقية</button>
+          <button type="button" class="amode-btn active" data-amode="market">📈 قاعة بورصة حقيقية</button>
           <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة فقط</button>
           <button type="button" class="amode-btn" data-amode="mute">🔇 صامت</button>
           <button type="button" class="amode-btn" id="customAudioBtn" title="تشغيل ملف صوتي MP3/WAV من جهازك">📂 ملف من جهازك</button>
@@ -759,7 +761,7 @@
     <kbd>M</kbd> كتم الصوت •
     <kbd>↑</kbd>/<kbd>↓</kbd> زيادة أو تقليل دقيقة
     <div style="margin-top:4px;font-size:11px;opacity:.65">
-      الأصوات الحقيقية مفتوحة المصدر (Wikimedia Commons): Countdown by Alexander Nakarada (CC BY) • Construction Site (Public Domain) • Ballarò Market Crowd (CC BY-SA)
+      الأصوات الحقيقية مفتوحة المصدر: Countdown by Alexander Nakarada (CC BY) • Construction Site (Wikimedia PD) • Stock Exchange Trading Floor by fugacious (Freesound CC)
     </div>
   </div>
 </div>
@@ -1135,7 +1137,7 @@ function renderClock(){
   var targetMin = Math.round(totalMs / 60000);
   var durTxt = (totalMs % 60000 === 0 && targetMin > 0) ? (targetMin + ' دقيقة') : fmtTime(totalMs);
   var audioTag = audioMode === 'construction' ? ' • 🏗️ موقع بناء'
-    : (audioMode === 'market' ? ' • 🏪 سوق وتبديل'
+    : (audioMode === 'market' ? ' • 📈 سوق بورصة'
     : (audioMode === 'adrenaline' ? ' • 🔥 موسيقى أدرينالين'
     : (audioMode === 'custom' ? (' • 🎵 ' + (customTrackName || 'صوت مخصص')) : '')));
   var lblTxt = (mode === 'down' ? 'عدّ تنازلي • ' : 'عدّ تصاعدي • هدف ') + durTxt + audioTag;
@@ -1306,7 +1308,7 @@ function syncPresetHighlight(){
 }
 
 $('presetsGrid').innerHTML = PRESETS.map(function(m){
-  var sub = m === 20 ? 'دقيقة • 🏗️ بناء' : (m === 3 ? 'دقائق • 🏪 سوق وتبديل' : 'دقائق');
+  var sub = m === 20 ? 'دقيقة • 🏗️ بناء' : (m === 3 ? 'دقائق • 📈 بورصة' : 'دقائق');
   return '<button type="button" class="preset-btn' + (m===activePreset?' active':'') + '" data-preset="' + m + '">' +
     '<b>' + m + '</b><span>' + sub + '</span></button>';
 }).join('');
@@ -1375,7 +1377,7 @@ function setAudioMode(m){
     mute: '🔇 صامت',
     ticks: '⏱ دقات ساعة',
     construction: '🏗️ موقع بناء',
-    market: '🏪 دوشة سوق',
+    market: '📈 قاعة بورصة',
     adrenaline: '🔥 موسيقى أدرينالين',
     custom: '🎵 صوت مخصص'
   };
