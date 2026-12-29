@@ -733,11 +733,11 @@
       </form>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">أصوات وموسيقى حقيقية مفتوحة المصدر (20 د = بناء 🏗️ • 3 د = سوق بورصة 📈)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">أصوات وموسيقى حقيقية مفتوحة المصدر (20 د = بناء 🏗️ • 3 د = أخبار البورصة 📈)</div>
         <div class="audio-modes" id="audioModes">
           <button type="button" class="amode-btn" data-amode="adrenaline">🔥 موسيقى أدرينالين</button>
           <button type="button" class="amode-btn" data-amode="construction">🏗️ موقع بناء حقيقي</button>
-          <button type="button" class="amode-btn active" data-amode="market">📈 قاعة بورصة حقيقية</button>
+          <button type="button" class="amode-btn active" data-amode="market">📈 موسيقى أخبار البورصة</button>
           <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة فقط</button>
           <button type="button" class="amode-btn" data-amode="mute">🔇 صامت</button>
           <button type="button" class="amode-btn" id="customAudioBtn" title="تشغيل ملف صوتي MP3/WAV من جهازك">📂 ملف من جهازك</button>
@@ -761,7 +761,7 @@
     <kbd>M</kbd> كتم الصوت •
     <kbd>↑</kbd>/<kbd>↓</kbd> زيادة أو تقليل دقيقة
     <div style="margin-top:4px;font-size:11px;opacity:.65">
-      الأصوات الحقيقية مفتوحة المصدر: Countdown by Alexander Nakarada (CC BY) • Construction Site (Wikimedia PD) • Stock Exchange Trading Floor by fugacious (Freesound CC)
+      الأصوات الحقيقية مفتوحة المصدر: Countdown by Alexander Nakarada (CC BY) • Construction Site (Wikimedia PD) • Breaking News 5 by Sascha Ende (CC BY 4.0)
     </div>
   </div>
 </div>
@@ -805,7 +805,7 @@ var idleTimer = null;
 var AUDIO_URLS = {
   adrenaline:   './audio/adrenaline.mp3',
   construction: './audio/construction.mp3',
-  market:       './audio/market.mp3',
+  market:       './audio/market.mp3?v=2',
   custom:       ''
 };
 var trackPlayers = {};
@@ -855,6 +855,8 @@ function syncRealAudioPlayback(){
   pl.volume = Math.max(0, Math.min(1, volBoost));
   if (targetKey === 'adrenaline'){
     pl.playbackRate = lvl === 4 ? 1.12 : (lvl === 3 ? 1.06 : 1.0);
+  } else if (targetKey === 'market'){
+    pl.playbackRate = lvl === 4 ? 1.06 : (lvl === 3 ? 1.03 : 1.0);
   } else {
     pl.playbackRate = 1.0;
   }
@@ -1137,7 +1139,7 @@ function renderClock(){
   var targetMin = Math.round(totalMs / 60000);
   var durTxt = (totalMs % 60000 === 0 && targetMin > 0) ? (targetMin + ' دقيقة') : fmtTime(totalMs);
   var audioTag = audioMode === 'construction' ? ' • 🏗️ موقع بناء'
-    : (audioMode === 'market' ? ' • 📈 سوق بورصة'
+    : (audioMode === 'market' ? ' • 📈 أخبار البورصة'
     : (audioMode === 'adrenaline' ? ' • 🔥 موسيقى أدرينالين'
     : (audioMode === 'custom' ? (' • 🎵 ' + (customTrackName || 'صوت مخصص')) : '')));
   var lblTxt = (mode === 'down' ? 'عدّ تنازلي • ' : 'عدّ تصاعدي • هدف ') + durTxt + audioTag;
@@ -1377,7 +1379,7 @@ function setAudioMode(m){
     mute: '🔇 صامت',
     ticks: '⏱ دقات ساعة',
     construction: '🏗️ موقع بناء',
-    market: '📈 قاعة بورصة',
+    market: '📈 أخبار البورصة',
     adrenaline: '🔥 موسيقى أدرينالين',
     custom: '🎵 صوت مخصص'
   };
