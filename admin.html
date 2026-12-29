@@ -1739,18 +1739,38 @@ function renderPairs(pairs){
 }
 
 function renderAdminTables(pairs){
-  $('regionOptions').innerHTML = allRegionNames().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
-
-  $('adminRegions').innerHTML = allRegionNames().map(function(name){
+  var activeRegs = [];
+  var emptyRegs = [];
+  allRegionNames().forEach(function(name){
     var count = Object.keys(people).filter(function(e){ return people[e].region===name; }).length;
-    return '<span class="chip" style="display:inline-flex;gap:8px;align-items:center">' + esc(name) +
-      ' <span style="color:var(--gold)">(' + count + ')</span>' +
-      '<button type="button" data-del-region="' + esc(name) + '" ' +
-      'style="border:0;background:rgba(244,63,94,.25);color:#fecdd3;border-radius:50%;width:24px;height:24px;font-weight:900">×</button></span>';
-  }).join('') || '<span style="color:var(--muted)">—</span>';
-  $('adminRegions').querySelectorAll('[data-del-region]').forEach(function(b){
-    b.onclick = function(){ deleteRegion(b.getAttribute('data-del-region')); };
+    if (count > 0) activeRegs.push({name:name, count:count});
+    else emptyRegs.push(name);
   });
+  $('regionOptions').innerHTML = activeRegs.map(function(r){ return '<option value="' + esc(r.name) + '">'; }).join('');
+
+  var regHtml = activeRegs.map(function(r){
+    return '<span class="chip" style="display:inline-flex;gap:8px;align-items:center">' + esc(r.name) +
+      ' <span style="color:var(--gold)">(' + r.count + ')</span></span>';
+  }).join('');
+  if (emptyRegs.length){
+    regHtml += '<div style="width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn red xs" id="cleanEmptyRegionsBtn">🧹 حذف الأقاليم الفارغة (' + emptyRegs.length + ')</button>' +
+      '<span style="font-size:12px;color:var(--muted)">أقاليم بدون موظفين — لا تظهر في صفحة الموظفين أو الاستبيان</span></div>';
+  }
+  $('adminRegions').innerHTML = regHtml || '<span style="color:var(--muted)">—</span>';
+  var cleanBtn = $('cleanEmptyRegionsBtn');
+  if (cleanBtn){
+    cleanBtn.onclick = function(){
+      confirmModal('حذف الأقاليم الفارغة', 'سيتم حذف (' + emptyRegs.length + ') إقليم فارغ (0 موظفين) فقط دون المساس بأي موظف.', 'حذف الفارغة', true)
+        .then(function(ok){
+          if (!ok) return;
+          var docs = regions.filter(function(r){ return emptyRegs.indexOf(r.name) > -1; });
+          deleteRefsChunked(docs.map(function(r){ return db.collection('regions').doc(r.id); }))
+            .then(function(){ toast('تم حذف الأقاليم الفارغة بنجاح.','good'); })
+            .catch(function(){ toast('تعذر الحذف.','bad'); });
+        });
+    };
+  }
 
   var q = ($('adminSearch').value || '').trim().toLowerCase();
   var qn = normEmpId(q).toLowerCase();

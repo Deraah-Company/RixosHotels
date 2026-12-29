@@ -1786,8 +1786,10 @@ function renderPairs(pairs){
 
 function allRegionNames(){
   var set = {};
-  regions.forEach(function(r){ if (r.name) set[r.name]=1; });
-  Object.keys(people).forEach(function(e){ if (people[e].region) set[people[e].region]=1; });
+  Object.keys(people).forEach(function(e){
+    var rg = String(people[e].region || '').trim();
+    if (rg) set[rg] = 1;
+  });
   return Object.keys(set).sort(function(a,b){ return a.localeCompare(b,'ar'); });
 }
 

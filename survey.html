@@ -613,7 +613,7 @@ function withTimeout(promise, ms){
   })]);
 }
 
-var META_CACHE_KEY = 'deraah_survey_meta_v1';
+var META_CACHE_KEY = 'deraah_survey_meta_v2';
 
 function ensureSession(forceLookup){
   if (!fbReady) return Promise.reject('لا يوجد اتصال بالإنترنت.');
@@ -714,21 +714,22 @@ function loadDynamicMetadata(){
     }
     return res;
   }).then(function(res){
-    var regSet = {}, roleSet = {};
+    var regSet = {}, roleSet = {}, hasPeople = false;
     var regSnap = res[0], pplSnap = res[1];
-    if (regSnap && !regSnap.__err && regSnap.forEach){
-      regSnap.forEach(function(d){
-        var nm = String((d.data()||{}).name || '').trim();
-        if (nm) regSet[nm] = 1;
-      });
-    }
     if (pplSnap && !pplSnap.__err && pplSnap.forEach){
       pplSnap.forEach(function(d){
+        hasPeople = true;
         var p = d.data() || {};
         var rg = String(p.region || '').trim();
         var tl = String(p.title || '').trim();
         if (rg) regSet[rg] = 1;
         if (tl) roleSet[tl] = 1;
+      });
+    }
+    if (!hasPeople && regSnap && !regSnap.__err && regSnap.forEach){
+      regSnap.forEach(function(d){
+        var nm = String((d.data()||{}).name || '').trim();
+        if (nm) regSet[nm] = 1;
       });
     }
     var regs = Object.keys(regSet).sort(function(a,b){ return a.localeCompare(b,'ar'); });
