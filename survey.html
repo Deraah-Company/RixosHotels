@@ -247,6 +247,11 @@
   .cmt-box.req-box textarea{border-color:rgba(251,113,133,.75);background:rgba(136,19,55,.28)}
   .cmt-box.req-box textarea:focus{border-color:#fda4af;box-shadow:0 0 0 3px rgba(225,29,72,.28)}
   .dyn-hint{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px;display:block}
+  .dyn-loading{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px dashed rgba(201,164,92,.4);
+    color:var(--gold-hi);font-size:13px;font-weight:700;
+  }
 
   /* Inputs */
   input[type=text],textarea{
@@ -358,14 +363,18 @@
 
       <div class="q-block">
         <span class="q-title">الإقليم / القطاع <span class="req">*</span></span>
-        <span class="dyn-hint" id="regionLoadHint">جاري تحميل الأقاليم المسجلة…</span>
-        <div class="pill-grid" id="regionPills"></div>
+        <span class="dyn-hint hidden" id="regionLoadHint"></span>
+        <div class="pill-grid" id="regionPills">
+          <span class="dyn-loading"><span class="spinner"></span> جاري جلب الأقاليم المسجلة…</span>
+        </div>
       </div>
 
       <div class="q-block">
         <span class="q-title">المسمى الوظيفي (التايتل) <span class="req">*</span></span>
-        <span class="dyn-hint" id="roleLoadHint">جاري تحميل المسميات الوظيفية…</span>
-        <div class="pill-grid" id="rolePills"></div>
+        <span class="dyn-hint hidden" id="roleLoadHint"></span>
+        <div class="pill-grid" id="rolePills">
+          <span class="dyn-loading"><span class="spinner"></span> جاري جلب المسميات الوظيفية…</span>
+        </div>
       </div>
 
       <div class="q-block">
@@ -604,17 +613,27 @@ function withTimeout(promise, ms){
   })]);
 }
 
-function ensureSession(){
+var META_CACHE_KEY = 'deraah_survey_meta_v1';
+
+function ensureSession(forceLookup){
   if (!fbReady) return Promise.reject('لا يوجد اتصال بالإنترنت.');
-  if (auth.currentUser) return Promise.resolve();
-  return withTimeout(auth.signInWithEmailAndPassword(PORTAL_LOOKUP_EMAIL, COMMON_PASS), 12000)
-    .catch(function(e){
-      var code = e && e.code;
-      if (code==='auth/user-not-found' || code==='auth/invalid-credential' || code==='auth/invalid-login-credentials'){
-        return withTimeout(auth.createUserWithEmailAndPassword(PORTAL_LOOKUP_EMAIL, COMMON_PASS), 12000);
-      }
-      throw e;
-    });
+  if (!forceLookup && auth.currentUser) return Promise.resolve();
+  var prep = Promise.resolve();
+  try {
+    if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence && auth.setPersistence){
+      prep = auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){});
+    }
+  } catch(e){}
+  return prep.then(function(){
+    return withTimeout(auth.signInWithEmailAndPassword(PORTAL_LOOKUP_EMAIL, COMMON_PASS), 12000)
+      .catch(function(e){
+        var code = e && e.code;
+        if (code==='auth/user-not-found' || code==='auth/invalid-credential' || code==='auth/invalid-login-credentials'){
+          return withTimeout(auth.createUserWithEmailAndPassword(PORTAL_LOOKUP_EMAIL, COMMON_PASS), 12000);
+        }
+        throw e;
+      });
+  });
 }
 
 function esc(s){
@@ -667,24 +686,43 @@ function renderRolePills(list){
   });
 }
 
+function fetchMetaDocs(){
+  return Promise.all([
+    withTimeout(db.collection('regions').get(), 10000).catch(function(err){ return {__err:err}; }),
+    withTimeout(db.collection('people').get(), 10000).catch(function(err){ return {__err:err}; })
+  ]);
+}
+
 function loadDynamicMetadata(){
-  renderRegionPills(FALLBACK_REGIONS);
-  renderRolePills(FALLBACK_ROLES);
-  ensureSession().then(function(){
-    return Promise.all([
-      withTimeout(db.collection('regions').get(), 10000).catch(function(){ return null; }),
-      withTimeout(db.collection('people').get(), 10000).catch(function(){ return null; })
-    ]);
+  var hasCachedRegs = false, hasCachedRoles = false;
+  try {
+    var cached = JSON.parse(localStorage.getItem(META_CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.regs) && cached.regs.length){
+      renderRegionPills(cached.regs);
+      hasCachedRegs = true;
+    }
+    if (cached && Array.isArray(cached.roles) && cached.roles.length){
+      renderRolePills(cached.roles);
+      hasCachedRoles = true;
+    }
+  } catch(e){}
+
+  ensureSession(true).then(fetchMetaDocs).then(function(res){
+    var regSnap = res[0], pplSnap = res[1];
+    if ((regSnap && regSnap.__err) || (pplSnap && pplSnap.__err)){
+      return ensureSession(true).then(fetchMetaDocs);
+    }
+    return res;
   }).then(function(res){
     var regSet = {}, roleSet = {};
     var regSnap = res[0], pplSnap = res[1];
-    if (regSnap){
+    if (regSnap && !regSnap.__err && regSnap.forEach){
       regSnap.forEach(function(d){
         var nm = String((d.data()||{}).name || '').trim();
         if (nm) regSet[nm] = 1;
       });
     }
-    if (pplSnap){
+    if (pplSnap && !pplSnap.__err && pplSnap.forEach){
       pplSnap.forEach(function(d){
         var p = d.data() || {};
         var rg = String(p.region || '').trim();
@@ -695,19 +733,25 @@ function loadDynamicMetadata(){
     }
     var regs = Object.keys(regSet).sort(function(a,b){ return a.localeCompare(b,'ar'); });
     var roles = Object.keys(roleSet).sort(function(a,b){ return a.localeCompare(b,'ar'); });
+
     if (regs.length){
       renderRegionPills(regs);
-      $('regionLoadHint').classList.add('hidden');
-    } else {
-      $('regionLoadHint').classList.add('hidden');
+    } else if (!hasCachedRegs){
+      renderRegionPills(FALLBACK_REGIONS);
     }
     if (roles.length){
       renderRolePills(roles);
-      $('roleLoadHint').classList.add('hidden');
-    } else {
-      $('roleLoadHint').classList.add('hidden');
+    } else if (!hasCachedRoles){
+      renderRolePills(FALLBACK_ROLES);
     }
+    if (regs.length || roles.length){
+      try { localStorage.setItem(META_CACHE_KEY, JSON.stringify({regs:regs, roles:roles, ts:Date.now()})); } catch(e){}
+    }
+    $('regionLoadHint').classList.add('hidden');
+    $('roleLoadHint').classList.add('hidden');
   }).catch(function(){
+    if (!hasCachedRegs) renderRegionPills(FALLBACK_REGIONS);
+    if (!hasCachedRoles) renderRolePills(FALLBACK_ROLES);
     $('regionLoadHint').classList.add('hidden');
     $('roleLoadHint').classList.add('hidden');
   });

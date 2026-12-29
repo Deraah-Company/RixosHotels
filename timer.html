@@ -335,9 +335,9 @@
   }
   .num-field input:focus{border-color:var(--gold-hi);background:rgba(255,255,255,.14)}
 
-  .audio-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .audio-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .amode-btn{
-    padding:9px 8px;border-radius:13px;font-size:12.5px;font-weight:800;text-align:center;
+    padding:8px 7px;border-radius:12px;font-size:12px;font-weight:800;text-align:center;
     background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--m-100);
     transition:all .16s;
   }
@@ -357,45 +357,128 @@
     background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--gold-hi);font-weight:800;
   }
 
-  /* ===== PURE FULLSCREEN STAGE MODE ===== */
+  /* ===== Display Mode 2: Giant Digital Cards (MM : SS) ===== */
+  .digital-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;
+  }
+  .dig-cards{
+    display:flex;align-items:center;justify-content:center;gap:clamp(10px, 2vw, 22px);
+  }
+  .dig-unit{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+  }
+  .dig-box{
+    min-width:clamp(124px, 24vw, 195px);padding:clamp(14px, 2.5vw, 24px) clamp(14px, 2.5vw, 28px);
+    border-radius:26px;text-align:center;
+    background:linear-gradient(160deg, rgba(94,10,54,.92), rgba(42,4,23,.95));
+    border:2px solid var(--ring-color);
+    box-shadow:0 20px 50px rgba(0,0,0,.48), 0 0 28px var(--ring-glow), inset 0 1px 0 rgba(255,255,255,.18);
+    font-size:clamp(4rem, 11vw, 6.8rem);font-weight:900;line-height:1;
+    font-variant-numeric:tabular-nums;color:#fff;
+    text-shadow:0 8px 26px rgba(0,0,0,.45);
+    transition:border-color .35s ease, box-shadow .35s ease;
+  }
+  .dig-unit span{font-size:13.5px;font-weight:800;color:var(--gold-hi);letter-spacing:.04em}
+  .dig-colon{
+    font-size:clamp(3.6rem, 9vw, 6rem);font-weight:900;color:var(--ring-color);
+    line-height:1;margin-bottom:26px;text-shadow:0 0 22px var(--ring-glow);
+    transition:opacity .25s ease, color .35s ease;
+  }
+  .dig-colon.dim{opacity:.38}
+
+  /* ===== Display Mode 3: Sculpted Flip Blocks (0 3 : 0 0) ===== */
+  .blocks-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0;
+  }
+  .blk-row{display:flex;align-items:center;justify-content:center;gap:clamp(8px, 1.5vw, 16px)}
+  .blk-pair{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .blk-digits{display:flex;gap:clamp(6px, 1vw, 10px)}
+  .blk-tile{
+    position:relative;overflow:hidden;
+    width:clamp(64px, 12vw, 104px);height:clamp(94px, 18vw, 148px);
+    border-radius:18px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, #5E0A36 0%, #3E0622 49%, #2D0419 51%, #4A0A2A 100%);
+    border:1.5px solid var(--ring-color);
+    box-shadow:0 18px 40px rgba(0,0,0,.52), 0 0 22px var(--ring-glow);
+    font-size:clamp(3.4rem, 9vw, 5.8rem);font-weight:900;line-height:1;color:#fff;
+    font-variant-numeric:tabular-nums;
+  }
+  .blk-tile::after{
+    content:'';position:absolute;left:0;right:0;top:50%;height:2px;
+    background:rgba(0,0,0,.42);box-shadow:0 1px 0 rgba(255,255,255,.12);
+  }
+  .blk-pair span{font-size:13px;font-weight:800;color:var(--gold-hi)}
+
+  /* ===== Display Mode 4: Ultra-Giant Cinema Stage ===== */
+  .minimal-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0;
+  }
+  .minimal-digits{
+    font-size:clamp(5.2rem, 17vw, 10.5rem);
+    font-weight:900;line-height:.95;letter-spacing:.03em;
+    font-variant-numeric:tabular-nums;color:#fff;
+    text-shadow:0 14px 44px rgba(0,0,0,.5), 0 0 42px var(--ring-glow);
+  }
+  .minimal-digits.pop,.dig-box.pop,.blk-row.pop{animation:beatPop .34s var(--spring)}
+  body.phase-done .minimal-digits,
+  body.phase-done .dig-box{color:var(--gold-hi)}
+
+  /* Display style selector pills */
+  .style-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .style-btn{
+    padding:9px 8px;border-radius:13px;font-size:12.5px;font-weight:800;text-align:center;
+    background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--m-100);
+    transition:all .16s;
+  }
+  .style-btn:hover{border-color:var(--gold)}
+  .style-btn.active{
+    background:linear-gradient(135deg,rgba(205,27,118,.48),rgba(130,14,74,.72));
+    border-color:var(--gold-hi);color:#fff;
+    box-shadow:0 0 0 2px rgba(228,196,126,.28);
+  }
+
+  /* ===== PURE FULLSCREEN STAGE MODE (ONLY TIMER — ZERO CONTROLS!) ===== */
   body.stage-mode{overflow:hidden}
   body.stage-mode .app{
-    max-width:none;width:100vw;height:100dvh;padding:18px 28px 22px;gap:12px;
+    max-width:none;width:100vw;height:100dvh;padding:16px 28px 22px;gap:12px;
   }
   body.stage-mode .controls-grid,
-  body.stage-mode .shortcuts-hint{display:none!important}
+  body.stage-mode .shortcuts-hint,
+  body.stage-mode .stage-dock-fade{display:none!important}
   body.stage-mode .brand-bar{
-    background:rgba(42,4,23,.55);padding:10px 22px;
+    background:rgba(42,4,23,.48);padding:9px 22px;transition:opacity .4s ease;
   }
+  body.stage-mode.idle-ui .brand-bar{opacity:.38}
+  body.stage-mode .brand-bar:hover{opacity:1}
   body.stage-mode .stage-card{
-    background:rgba(42,4,23,.48);border-radius:30px;padding:18px 24px 20px;
+    background:rgba(42,4,23,.42);border-radius:30px;padding:20px 28px 26px;gap:20px;
   }
   body.stage-mode .session-title-input{
-    font-size:clamp(1.2rem, 2.4vw, 1.8rem);padding:8px 28px;width:min(620px, 86vw);border-color:transparent;background:rgba(255,255,255,.06);
+    font-size:clamp(1.4rem, 2.8vw, 2.2rem);padding:6px 24px;width:min(760px, 88vw);
+    border-color:transparent;background:transparent;pointer-events:none;
   }
   body.stage-mode .dial-wrap{
-    width:min(540px, 56vh, 84vw);
+    width:min(620px, 64vh, 86vw);
   }
   body.stage-mode .clock-digits{
-    font-size:clamp(5rem, 15.5vh, 11.5rem);
+    font-size:clamp(5.8rem, 19vh, 13.5rem);
   }
-  body.stage-mode .clock-sub{font-size:17px}
-  body.stage-mode .energy-bar-wrap{width:min(700px, 84%);height:13px}
-  body.stage-mode .stage-dock-fade{transition:opacity .45s ease, transform .45s ease}
-  body.stage-mode.idle-ui .stage-dock-fade{opacity:.14;transform:translateY(6px)}
-  body.stage-mode .stage-dock-fade:hover{opacity:1!important;transform:none!important}
-
-  /* Compact stage preset pills shown ONLY in Stage Mode */
-  .stage-quick-presets{
-    display:none;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+  body.stage-mode .clock-sub{font-size:20px}
+  body.stage-mode .dig-box{
+    min-width:clamp(210px, 28vw, 370px);padding:clamp(26px, 4.5vh, 48px) clamp(24px, 3vw, 46px);
+    font-size:clamp(6.8rem, 23vh, 16rem);border-radius:36px;border-width:3px;
   }
-  body.stage-mode .stage-quick-presets{display:flex}
-  .sq-pill{
-    padding:5px 12px;border-radius:999px;font-size:13px;font-weight:900;
-    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:var(--m-100);
-    transition:all .15s;
+  body.stage-mode .dig-colon{font-size:clamp(6rem, 20vh, 14rem);margin-bottom:44px}
+  body.stage-mode .dig-unit span,
+  body.stage-mode .blk-pair span{font-size:20px}
+  body.stage-mode .blk-tile{
+    width:clamp(108px, 15vw, 195px);height:clamp(160px, 28vh, 290px);
+    font-size:clamp(6.2rem, 21vh, 14.5rem);border-radius:26px;border-width:2.5px;
   }
-  .sq-pill:hover,.sq-pill.active{background:rgba(201,164,92,.28);border-color:var(--gold-hi);color:#fff}
+  body.stage-mode .minimal-digits{
+    font-size:clamp(8rem, 30vh, 21rem);
+  }
+  body.stage-mode .energy-bar-wrap{width:min(820px, 82%);height:14px}
 
   /* Embed mode inside admin iframe */
   body.embed-mode .app{padding:8px 6px 16px}
@@ -403,6 +486,7 @@
   @media (max-width:860px){
     .controls-grid{grid-template-columns:1fr}
     .presets-grid{grid-template-columns:repeat(4,1fr)}
+    .style-grid{grid-template-columns:repeat(2,1fr)}
     .brand-bar{justify-content:center;text-align:center}
   }
   @media (max-width:480px){
@@ -445,6 +529,7 @@
       <span class="phase-pill" id="phaseBadge">⏱ جاهز للانطلاق</span>
     </div>
 
+    <!-- Display Style 1: Ring Dial -->
     <div class="dial-wrap" id="dialWrap">
       <svg class="dial-svg" viewBox="0 0 260 260" aria-hidden="true">
         <circle class="dial-track" cx="130" cy="130" r="114"></circle>
@@ -457,6 +542,54 @@
           <span class="eq-bars" id="eqBars"><i></i><i></i><i></i><i></i></span>
           <span id="clockModeLabel">عدّ تنازلي • 3 دقائق</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Display Style 2: Giant Digital Cards (Hours/Minutes/Seconds) -->
+    <div class="digital-wrap hidden" id="digitalWrap">
+      <div class="dig-cards ltr" id="digCards">
+        <div class="dig-unit hidden" id="digHrUnit"><div class="dig-box" id="digHr">00</div><span>ساعات</span></div>
+        <div class="dig-colon hidden" id="digHrColon">:</div>
+        <div class="dig-unit"><div class="dig-box" id="digMin">03</div><span>دقائق</span></div>
+        <div class="dig-colon" id="digColon">:</div>
+        <div class="dig-unit"><div class="dig-box" id="digSec">00</div><span>ثواني</span></div>
+      </div>
+      <div class="clock-sub">
+        <span class="eq-bars" id="eqBars2"><i></i><i></i><i></i><i></i></span>
+        <span id="clockModeLabel2">عدّ تنازلي • 3 دقائق</span>
+      </div>
+    </div>
+
+    <!-- Display Style 3: Sculpted Flip Blocks -->
+    <div class="blocks-wrap hidden" id="blocksWrap">
+      <div class="blk-row ltr" id="blkRow">
+        <div class="blk-pair hidden" id="blkHrPair">
+          <div class="blk-digits"><div class="blk-tile" id="bH1">0</div><div class="blk-tile" id="bH2">0</div></div>
+          <span>ساعات</span>
+        </div>
+        <div class="dig-colon hidden" id="blkHrColon">:</div>
+        <div class="blk-pair">
+          <div class="blk-digits"><div class="blk-tile" id="bM1">0</div><div class="blk-tile" id="bM2">3</div></div>
+          <span>دقائق</span>
+        </div>
+        <div class="dig-colon" id="blkColon">:</div>
+        <div class="blk-pair">
+          <div class="blk-digits"><div class="blk-tile" id="bS1">0</div><div class="blk-tile" id="bS2">0</div></div>
+          <span>ثواني</span>
+        </div>
+      </div>
+      <div class="clock-sub">
+        <span class="eq-bars" id="eqBars3"><i></i><i></i><i></i><i></i></span>
+        <span id="clockModeLabel3">عدّ تنازلي • 3 دقائق</span>
+      </div>
+    </div>
+
+    <!-- Display Style 4: Ultra-Giant Cinema Minimal -->
+    <div class="minimal-wrap hidden" id="minimalWrap">
+      <div class="minimal-digits ltr" id="minimalDigits">03:00</div>
+      <div class="clock-sub">
+        <span class="eq-bars" id="eqBars4"><i></i><i></i><i></i><i></i></span>
+        <span id="clockModeLabel4">عدّ تنازلي • 3 دقائق</span>
       </div>
     </div>
 
@@ -506,6 +639,16 @@
           <span>بدء فوري عند اختيار الوقت</span>
         </label>
       </div>
+
+      <div style="padding-top:6px;border-top:1px solid rgba(255,255,255,.1)">
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">شكل عرض التايمر على الشاشة</div>
+        <div class="style-grid" id="displayStyles">
+          <button type="button" class="style-btn active" data-dstyle="ring">⭕ دائرة مضيئة</button>
+          <button type="button" class="style-btn" data-dstyle="digital">🔢 ساعة رقمية</button>
+          <button type="button" class="style-btn" data-dstyle="blocks">🧱 كروت مقسّمة</button>
+          <button type="button" class="style-btn" data-dstyle="minimal">⚡ شاشة عملاقة</button>
+        </div>
+      </div>
     </section>
 
     <!-- Custom Time & Adrenaline Audio Engine -->
@@ -528,10 +671,12 @@
       </form>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">نظام الصوت والتحفيز (يتصاعد تلقائياً مع اقتراب النهاية)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">نظام الصوت والموسيقى (20 د = بناء 🏗️ • 3 د = سوق وتبديل 🏪)</div>
         <div class="audio-modes" id="audioModes">
-          <button type="button" class="amode-btn active" data-amode="adrenaline">🔥 موسيقى أدرينالين</button>
-          <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة فقط</button>
+          <button type="button" class="amode-btn" data-amode="adrenaline">🔥 أدرينالين</button>
+          <button type="button" class="amode-btn" data-amode="construction">🏗️ صوت بناء</button>
+          <button type="button" class="amode-btn active" data-amode="market">🏪 سوق وتبديل</button>
+          <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة</button>
           <button type="button" class="amode-btn" data-amode="mute">🔇 صامت</button>
         </div>
       </div>
@@ -579,7 +724,12 @@ var finished = false;
 var activePreset = 3;
 var lastTickPerf = 0;
 var lastDisplayedSec = 180;
-var audioMode = 'adrenaline'; // 'adrenaline' | 'ticks' | 'mute'
+var audioMode = 'market';     // 'adrenaline' | 'construction' | 'market' | 'ticks' | 'mute' (3m default -> market!)
+var displayStyle = 'ring';    // 'ring' | 'digital' | 'blocks' | 'minimal'
+try {
+  var savedStyle = localStorage.getItem('deraah_timer_style');
+  if (savedStyle && ['ring','digital','blocks','minimal'].indexOf(savedStyle) > -1) displayStyle = savedStyle;
+} catch(e){}
 var masterVol = 0.82;
 var rafId = null;
 var idleTimer = null;
@@ -772,51 +922,230 @@ function playFinaleFanfare(){
   });
 }
 
+// ===== Construction Workshop Sound Effects (for 20m Under Construction!) =====
+function playHammerHit(time, metallic, gainAmt){
+  var ctx = audioCtx; if (!ctx) return;
+  // Wood thud body
+  var body = ctx.createOscillator();
+  var bg = ctx.createGain();
+  body.type = 'triangle';
+  body.frequency.setValueAtTime(metallic ? 240 : 175, time);
+  body.frequency.exponentialRampToValueAtTime(52, time + 0.085);
+  bg.gain.setValueAtTime(gainAmt || 0.45, time);
+  bg.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+  body.connect(bg); bg.connect(compNode);
+  body.start(time); body.stop(time + 0.12);
+
+  // Crisp metallic nail/steel ring
+  if (metallic){
+    [1860, 2790, 3920].forEach(function(f, idx){
+      var ring = ctx.createOscillator();
+      var rg = ctx.createGain();
+      ring.type = 'sine';
+      ring.frequency.setValueAtTime(f + (Math.random() * 45 - 22), time);
+      rg.gain.setValueAtTime((gainAmt || 0.45) * (0.24 / (idx + 1)), time);
+      rg.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+      ring.connect(rg); rg.connect(compNode);
+      ring.start(time); ring.stop(time + 0.18);
+    });
+  }
+  // Short impact noise transient
+  if (noiseBuffer){
+    var ns = ctx.createBufferSource();
+    ns.buffer = noiseBuffer;
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(metallic ? 3200 : 1400, time);
+    bp.Q.value = 1.6;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime((gainAmt || 0.45) * 0.42, time);
+    ng.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
+    ns.connect(bp); bp.connect(ng); ng.connect(compNode);
+    ns.start(time); ns.stop(time + 0.045);
+  }
+}
+
+function playPowerDrill(time, dur, intensity){
+  var ctx = audioCtx; if (!ctx) return;
+  var d = dur || 0.34;
+  // Whirring motor sawtooth sweeping pitch up & down
+  var osc = ctx.createOscillator();
+  var lfo = ctx.createOscillator();
+  var lfoG = ctx.createGain();
+  var bp = ctx.createBiquadFilter();
+  var g = ctx.createGain();
+  osc.type = 'sawtooth';
+  var startF = 165 + intensity * 22;
+  osc.frequency.setValueAtTime(startF, time);
+  osc.frequency.linearRampToValueAtTime(startF * 1.95, time + d * 0.55);
+  osc.frequency.linearRampToValueAtTime(startF * 1.15, time + d);
+
+  // Subtle mechanical chatter modulation
+  lfo.type = 'square';
+  lfo.frequency.setValueAtTime(28 + intensity * 4, time);
+  lfoG.gain.value = 26;
+  lfo.connect(lfoG); lfoG.connect(osc.frequency);
+
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1150 + intensity * 220, time);
+  bp.Q.value = 2.4;
+
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.14 + intensity * 0.02, time + 0.035);
+  g.gain.setValueAtTime(0.14 + intensity * 0.02, time + d - 0.05);
+  g.gain.exponentialRampToValueAtTime(0.001, time + d);
+
+  osc.connect(bp); bp.connect(g); g.connect(compNode);
+  osc.start(time); lfo.start(time);
+  osc.stop(time + d + 0.02); lfo.stop(time + d + 0.02);
+}
+
+// ===== Bustling Market & Trading Floor Soundscape (for 3m Market & Trading Round!) =====
+function playCoinClink(time, gainAmt){
+  var ctx = audioCtx; if (!ctx) return;
+  [3135, 4186, 5274].forEach(function(f, idx){
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f + (Math.random() * 120 - 60), time);
+    g.gain.setValueAtTime((gainAmt || 0.14) / (idx + 1), time);
+    g.gain.exponentialRampToValueAtTime(0.0008, time + 0.14 + idx * 0.04);
+    osc.connect(g); g.connect(compNode);
+    osc.start(time); osc.stop(time + 0.24);
+  });
+}
+
+function playRegisterBell(time, gainAmt){
+  var ctx = audioCtx; if (!ctx) return;
+  // Classic trading / cash register "ka-ching!" chime
+  playCoinClink(time, 0.16);
+  [1567.98, 2349.32].forEach(function(f, idx){
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, time + 0.05);
+    g.gain.setValueAtTime((gainAmt || 0.18) / (idx + 1), time + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0008, time + 0.42);
+    osc.connect(g); g.connect(compNode);
+    osc.start(time + 0.05); osc.stop(time + 0.45);
+  });
+}
+
+function playCrowdChatterBurst(time, dur, intensity){
+  var ctx = audioCtx; if (!ctx || !noiseBuffer) return;
+  var d = dur || 0.22;
+  // Simulated lively market / trading-floor vocal murmur via dual formant bandpass filters
+  [650 + Math.random() * 320, 1450 + Math.random() * 480].forEach(function(formantF, idx){
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(formantF, time);
+    bp.frequency.linearRampToValueAtTime(formantF * (0.85 + Math.random() * 0.3), time + d);
+    bp.Q.value = 3.6;
+    var g = ctx.createGain();
+    var peak = (0.11 + intensity * 0.025) * (idx === 0 ? 1 : 0.72);
+    g.gain.setValueAtTime(0.001, time);
+    g.gain.linearRampToValueAtTime(peak, time + d * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.001, time + d);
+    src.connect(bp); bp.connect(g); g.connect(compNode);
+    src.start(time); src.stop(time + d + 0.02);
+  });
+}
+
+function playMarketPluck(time, freq, gainAmt){
+  var ctx = audioCtx; if (!ctx) return;
+  var osc = ctx.createOscillator();
+  var flt = ctx.createBiquadFilter();
+  var g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, time);
+  flt.type = 'bandpass';
+  flt.frequency.setValueAtTime(freq * 2.4, time);
+  flt.Q.value = 2.0;
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(gainAmt || 0.14, time + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
+  osc.connect(flt); flt.connect(g); g.connect(compNode);
+  osc.start(time); osc.stop(time + 0.19);
+}
+
 // D-minor cinematic arpeggio & basslines (Hans Zimmer / competitive energy!)
 var BASS_LINE   = [73.42, 73.42, 87.31, 73.42, 98.00, 73.42, 110.00, 98.00]; // D2, F2, G2, A2
 var ARP_L1      = [293.66, 0, 349.23, 0, 440.00, 0, 349.23, 0];
 var ARP_L2      = [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 440.00, 587.33];
 var ARP_L3      = [293.66, 440.00, 587.33, 523.25, 659.25, 587.33, 698.46, 880.00];
 
+// Fast lively bustling trading-floor / souq hustle riff!
+var MARKET_RIFF = [
+  329.63, 392.00, 440.00, 392.00, 493.88, 440.00, 392.00, 329.63,
+  392.00, 440.00, 523.25, 493.88, 587.33, 523.25, 440.00, 392.00
+];
+
 function scheduleMusicStep(){
   if (!running || finished){ stopMusicLoop(); return; }
   var intensity = getIntensity();
-  // Step duration (16th-note pulse) speeds up as adrenaline rises!
   var bpm = intensity === 1 ? 108 : (intensity === 2 ? 122 : (intensity === 3 ? 136 : 150));
+  if (audioMode === 'market'){
+    bpm = intensity === 1 ? 124 : (intensity === 2 ? 136 : (intensity === 3 ? 148 : 162));
+  } else if (audioMode === 'construction'){
+    bpm = intensity === 1 ? 102 : (intensity === 2 ? 116 : (intensity === 3 ? 130 : 144));
+  }
   var stepMs = Math.round((60000 / bpm) / 2); // 8th-note groove
 
-  if (audioMode === 'adrenaline' && audioCtx){
+  if (audioCtx && audioMode !== 'mute' && audioMode !== 'ticks'){
     var t = audioCtx.currentTime + 0.01;
     var s = musicStep % 8;
-    var bassFreq = BASS_LINE[s];
+    var s16 = musicStep % 16;
 
-    // Driving bass ostinato
-    var bassGain = intensity === 1 ? 0.16 : (intensity === 2 ? 0.21 : 0.26);
-    var bassCut  = intensity === 1 ? 420  : (intensity === 2 ? 780  : (intensity === 3 ? 1250 : 1700));
-    playSynthNote(t, bassFreq, (stepMs/1000) * 0.92, bassGain, 'sawtooth', bassCut);
+    if (audioMode === 'adrenaline'){
+      var bassFreq = BASS_LINE[s];
+      var bassGain = intensity === 1 ? 0.16 : (intensity === 2 ? 0.21 : 0.26);
+      var bassCut  = intensity === 1 ? 420  : (intensity === 2 ? 780  : (intensity === 3 ? 1250 : 1700));
+      playSynthNote(t, bassFreq, (stepMs/1000) * 0.92, bassGain, 'sawtooth', bassCut);
 
-    // Heartbeat kick pattern
-    if (intensity === 1){
-      if (s === 0 || s === 4) playKick(t, 0.34, 115);
-    } else if (intensity === 2){
-      if (s === 0 || s === 3 || s === 4) playKick(t, 0.44, 130);
-    } else {
-      // Intense heartbeat double-kick!
-      if (s === 0 || s === 1 || s === 4 || s === 5) playKick(t, 0.56, 150);
-    }
-
-    // Crisp hi-hat momentum
-    if (intensity >= 2 || s % 2 === 0){
-      playHiHat(t, intensity >= 3 ? 0.13 : 0.075, s % 2 === 1 ? 0.055 : 0.03);
-    }
-
-    // Rising synth arpeggio
-    var arpSet = intensity === 1 ? ARP_L1 : (intensity === 2 ? ARP_L2 : ARP_L3);
-    var arpF = arpSet[s];
-    if (arpF > 0){
-      var arpGain = intensity === 1 ? 0.065 : (intensity === 2 ? 0.095 : 0.125);
-      var arpCut  = intensity === 1 ? 1100  : (intensity === 2 ? 1900  : 3200);
-      playSynthNote(t, arpF, (stepMs/1000) * 0.85, arpGain, 'triangle', arpCut);
+      if (intensity === 1){
+        if (s === 0 || s === 4) playKick(t, 0.34, 115);
+      } else if (intensity === 2){
+        if (s === 0 || s === 3 || s === 4) playKick(t, 0.44, 130);
+      } else {
+        if (s === 0 || s === 1 || s === 4 || s === 5) playKick(t, 0.56, 150);
+      }
+      if (intensity >= 2 || s % 2 === 0){
+        playHiHat(t, intensity >= 3 ? 0.13 : 0.075, s % 2 === 1 ? 0.055 : 0.03);
+      }
+      var arpSet = intensity === 1 ? ARP_L1 : (intensity === 2 ? ARP_L2 : ARP_L3);
+      var arpF = arpSet[s];
+      if (arpF > 0){
+        var arpGain = intensity === 1 ? 0.065 : (intensity === 2 ? 0.095 : 0.125);
+        var arpCut  = intensity === 1 ? 1100  : (intensity === 2 ? 1900  : 3200);
+        playSynthNote(t, arpF, (stepMs/1000) * 0.85, arpGain, 'triangle', arpCut);
+      }
+    } else if (audioMode === 'construction'){
+      // Rhythmic Under Construction workshop groove: hammering + steel clinks + power drill bursts + industrial beat!
+      if (s === 0 || s === 4) playKick(t, 0.38 + intensity * 0.04, 120);
+      if (s === 0 || s === 2) playHammerHit(t, false, 0.42);
+      if (s === 5 || (intensity >= 2 && s === 6)) playHammerHit(t, true, 0.36 + intensity * 0.04);
+      if (intensity >= 3 && s === 3) playHammerHit(t, true, 0.44);
+      if (s16 === 6 || (intensity >= 3 && s16 === 14)){
+        playPowerDrill(t, (stepMs/1000) * 1.45, intensity);
+      }
+      if (s % 2 === 0){
+        playSynthNote(t, s < 4 ? 82.41 : 98.00, (stepMs/1000) * 0.85, 0.12 + intensity * 0.02, 'sawtooth', 520 + intensity * 180);
+      }
+      playHiHat(t, s % 2 === 1 ? 0.09 : 0.045, 0.032);
+    } else if (audioMode === 'market'){
+      // Lively bustling market & trading-floor chaos: crowd chatter + coin clinks + cash register + fast hustle beat!
+      playCrowdChatterBurst(t, (stepMs/1000) * 1.35, intensity);
+      // Fast upbeat market hustle groove
+      if (s === 0 || s === 3 || s === 4) playKick(t, 0.36 + intensity * 0.04, 130);
+      playHiHat(t, s % 2 === 1 ? 0.11 : 0.06, 0.04);
+      // Energetic plucked bazaar/trading riff
+      playMarketPluck(t, MARKET_RIFF[s16], 0.13 + intensity * 0.02);
+      // Coin clinks & occasional cash-register "ka-ching" on trades!
+      if (s === 2 || s === 6) playCoinClink(t, 0.12 + intensity * 0.02);
+      if (s16 === 0 || (intensity >= 2 && s16 === 8)) playRegisterBell(t, 0.16);
     }
     musicStep++;
   }
@@ -874,9 +1203,51 @@ function updateVisualPhase(){
   }
 }
 
+function setDisplayStyle(st){
+  displayStyle = st;
+  try { localStorage.setItem('deraah_timer_style', st); } catch(e){}
+  $('dialWrap').classList.toggle('hidden', st !== 'ring');
+  $('digitalWrap').classList.toggle('hidden', st !== 'digital');
+  $('blocksWrap').classList.toggle('hidden', st !== 'blocks');
+  $('minimalWrap').classList.toggle('hidden', st !== 'minimal');
+  document.querySelectorAll('[data-dstyle]').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-dstyle') === st);
+  });
+  renderClock();
+}
+document.querySelectorAll('[data-dstyle]').forEach(function(btn){
+  btn.addEventListener('click', function(){ setDisplayStyle(btn.getAttribute('data-dstyle')); });
+});
+
 function renderClock(){
   var currentMs = (mode === 'down') ? remainingMs : elapsedMs;
-  $('clockDigits').textContent = fmtTime(currentMs);
+  var totalSec = Math.max(0, mode === 'down' ? Math.ceil(currentMs / 1000) : Math.floor(currentMs / 1000));
+  var hrs = Math.floor(totalSec / 3600);
+  var mins = Math.floor((totalSec % 3600) / 60);
+  var secs = totalSec % 60;
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var formatted = (hrs > 0 ? (pad(hrs) + ':') : '') + pad(mins) + ':' + pad(secs);
+
+  // Update all 4 display styles cleanly
+  $('clockDigits').textContent = formatted;
+  $('minimalDigits').textContent = formatted;
+
+  var showHrs = (hrs > 0);
+  $('digHrUnit').classList.toggle('hidden', !showHrs);
+  $('digHrColon').classList.toggle('hidden', !showHrs);
+  $('digHr').textContent = pad(hrs);
+  $('digMin').textContent = pad(mins);
+  $('digSec').textContent = pad(secs);
+  var colonDim = running && (Math.floor(currentMs / 500) % 2 === 1);
+  $('digColon').classList.toggle('dim', colonDim);
+
+  $('blkHrPair').classList.toggle('hidden', !showHrs);
+  $('blkHrColon').classList.toggle('hidden', !showHrs);
+  var hStr = pad(hrs), mStr = pad(mins), sStr = pad(secs);
+  $('bH1').textContent = hStr[0]; $('bH2').textContent = hStr[1];
+  $('bM1').textContent = mStr[0]; $('bM2').textContent = mStr[1];
+  $('bS1').textContent = sStr[0]; $('bS2').textContent = sStr[1];
+  $('blkColon').classList.toggle('dim', colonDim);
 
   var ratio = 1;
   if (mode === 'down'){
@@ -889,9 +1260,19 @@ function renderClock(){
 
   var targetMin = Math.round(totalMs / 60000);
   var durTxt = (totalMs % 60000 === 0 && targetMin > 0) ? (targetMin + ' دقيقة') : fmtTime(totalMs);
-  $('clockModeLabel').textContent = (mode === 'down' ? 'عدّ تنازلي • ' : 'عدّ تصاعدي • هدف ') + durTxt;
+  var audioTag = audioMode === 'construction' ? ' • 🏗️ صوت بناء'
+    : (audioMode === 'market' ? ' • 🏪 سوق وتبديل'
+    : (audioMode === 'adrenaline' ? ' • 🔥 أدرينالين' : ''));
+  var lblTxt = (mode === 'down' ? 'عدّ تنازلي • ' : 'عدّ تصاعدي • هدف ') + durTxt + audioTag;
+  $('clockModeLabel').textContent = lblTxt;
+  $('clockModeLabel2').textContent = lblTxt;
+  $('clockModeLabel3').textContent = lblTxt;
+  $('clockModeLabel4').textContent = lblTxt;
 
-  $('eqBars').classList.toggle('active', running && !finished && audioMode !== 'mute');
+  var eqOn = running && !finished && audioMode !== 'mute';
+  ['eqBars','eqBars2','eqBars3','eqBars4'].forEach(function(id){
+    $(id).classList.toggle('active', eqOn);
+  });
   $('playPauseBtn').textContent = finished ? '↺ ابدأ من جديد' : (running ? '⏸ إيقاف مؤقت' : '▶ ابدأ التايمر');
   $('playPauseBtn').className = 'btn btn-play ' + (finished ? 'gold' : (running ? 'red' : 'green'));
 
@@ -899,10 +1280,13 @@ function renderClock(){
 }
 
 function triggerBeatVisual(){
-  var d = $('clockDigits'), w = $('dialWrap');
-  d.classList.remove('pop'); w.classList.remove('beat');
-  void d.offsetWidth;
-  d.classList.add('pop'); w.classList.add('beat');
+  var targets = [$('clockDigits'), $('minimalDigits'), $('digSec'), $('blkRow')];
+  var w = $('dialWrap');
+  w.classList.remove('beat');
+  targets.forEach(function(el){ el.classList.remove('pop'); });
+  void w.offsetWidth;
+  w.classList.add('beat');
+  targets.forEach(function(el){ el.classList.add('pop'); });
 }
 
 /* ================= Main RAF Timer Loop ================= */
@@ -1046,8 +1430,9 @@ function syncPresetHighlight(){
 }
 
 $('presetsGrid').innerHTML = PRESETS.map(function(m){
+  var sub = m === 20 ? 'دقيقة • 🏗️ بناء' : (m === 3 ? 'دقائق • 🏪 سوق وتبديل' : 'دقائق');
   return '<button type="button" class="preset-btn' + (m===activePreset?' active':'') + '" data-preset="' + m + '">' +
-    '<b>' + m + '</b><span>دقائق</span></button>';
+    '<b>' + m + '</b><span>' + sub + '</span></button>';
 }).join('');
 
 $('stageQuickPresets').innerHTML = PRESETS.map(function(m){
@@ -1057,6 +1442,11 @@ $('stageQuickPresets').innerHTML = PRESETS.map(function(m){
 document.querySelectorAll('[data-preset]').forEach(function(btn){
   btn.addEventListener('click', function(){
     var m = Number(btn.getAttribute('data-preset'));
+    if (audioMode !== 'mute'){
+      if (m === 20) setAudioMode('construction');
+      else if (m === 3) setAudioMode('market');
+      else setAudioMode('adrenaline');
+    }
     setDurationMs(m * 60000, m, false);
   });
 });
@@ -1104,7 +1494,14 @@ function setAudioMode(m){
   document.querySelectorAll('[data-amode]').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-amode') === m);
   });
-  $('quickMuteBtn').textContent = (m === 'mute') ? '🔇 صامت' : (m === 'ticks' ? '⏱ دقات ساعة' : '🔊 الصوت شغال');
+  var muteTxt = {
+    mute: '🔇 صامت',
+    ticks: '⏱ دقات ساعة',
+    construction: '🏗️ صوت بناء',
+    market: '🏪 سوق وتبديل',
+    adrenaline: '🔥 صوت أدرينالين'
+  };
+  $('quickMuteBtn').textContent = muteTxt[m] || '🔊 الصوت شغال';
   updateMasterVolume();
   renderClock();
 }
@@ -1201,7 +1598,8 @@ document.addEventListener('keydown', function(e){
   else if (e.key === 'Escape' && document.body.classList.contains('stage-mode')){ exitStageMode(); }
 });
 
-renderClock();
+setAudioMode(audioMode);
+setDisplayStyle(displayStyle);
 })();
 </script>
 </body>
