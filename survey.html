@@ -228,6 +228,26 @@
   .lk-btn.active b{color:var(--gold-hi)}
   .lk-btn.active span{color:#fff}
 
+  /* Per-Item Comment Bar & Box */
+  .cmt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .cmt-toggle{
+    border:1px dashed rgba(255,255,255,.26);background:rgba(255,255,255,.05);color:var(--magenta-100);
+    border-radius:10px;padding:5px 12px;font-size:12.5px;font-weight:700;
+    display:inline-flex;align-items:center;gap:6px;transition:all .16s;
+  }
+  .cmt-toggle:hover{background:rgba(205,27,118,.18);border-color:var(--gold);color:#fff}
+  .cmt-toggle.has-txt{background:rgba(201,164,92,.18);border-style:solid;border-color:var(--gold);color:var(--gold-hi)}
+  .cmt-req-tag{
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;
+    color:#fecdd3;background:rgba(225,29,72,.22);border:1px solid rgba(251,113,133,.55);
+    padding:3px 10px;border-radius:999px;
+  }
+  .cmt-box{margin-top:8px;animation:fadeUp .22s var(--spring)}
+  .cmt-box textarea{min-height:66px;font-size:13.5px;padding:10px 12px}
+  .cmt-box.req-box textarea{border-color:rgba(251,113,133,.75);background:rgba(136,19,55,.28)}
+  .cmt-box.req-box textarea:focus{border-color:#fda4af;box-shadow:0 0 0 3px rgba(225,29,72,.28)}
+  .dyn-hint{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px;display:block}
+
   /* Inputs */
   input[type=text],textarea{
     width:100%;background:rgba(30,3,17,.55);border:1.5px solid rgba(255,255,255,.16);
@@ -338,11 +358,13 @@
 
       <div class="q-block">
         <span class="q-title">الإقليم / القطاع <span class="req">*</span></span>
+        <span class="dyn-hint" id="regionLoadHint">جاري تحميل الأقاليم المسجلة…</span>
         <div class="pill-grid" id="regionPills"></div>
       </div>
 
       <div class="q-block">
-        <span class="q-title">الدور الوظيفي <span class="req">*</span></span>
+        <span class="q-title">المسمى الوظيفي (التايتل) <span class="req">*</span></span>
+        <span class="dyn-hint" id="roleLoadHint">جاري تحميل المسميات الوظيفية…</span>
         <div class="pill-grid" id="rolePills"></div>
       </div>
 
@@ -362,11 +384,18 @@
         </div>
       </div>
 
-      <div class="q-block">
-        <span class="q-title">ما مدى احتمالية توصيتك لزملائك بحضور الملتقى السنوي القادم لشركة درعه؟ <span class="req">*</span></span>
-        <span class="q-desc">اختر رقماً من 0 (غير محتمل إطلاقاً) إلى 10 (محتمل جداً)</span>
+      <div class="q-block" data-qblock="nps">
+        <span class="q-title">لو كان حضور الملتقى السنوي لشركة درعه اختيارياً، ما مدى حماسك ورغبتك في حضوره وتوصية زملائك بالاستفادة من تجربته؟ <span class="req">*</span></span>
+        <span class="q-desc">قيّم تجربتك الحقيقية من 0 (لا أرغب إطلاقاً) إلى 10 (متحمس جداً وأوصي بالتجربة بقوة)</span>
         <div class="nps-grid ltr" id="npsGrid"></div>
-        <div class="scale-anchors ltr"><span>٠ — غير محتمل إطلاقاً</span><span>١٠ — محتمل جداً</span></div>
+        <div class="scale-anchors ltr"><span>٠ — لا أرغب إطلاقاً</span><span>١٠ — متحمس جداً وأوصي بها</span></div>
+        <div class="cmt-bar">
+          <button type="button" class="cmt-toggle" data-cmt-btn="nps">💬 إضافة تعليق على هذا البند</button>
+          <span class="cmt-req-tag hidden" data-cmt-req="nps">⚠️ التعليق إلزامي عند اختيار 0 أو 1 أو 2</span>
+        </div>
+        <div class="cmt-box hidden" data-cmt-box="nps">
+          <textarea data-cmt-input="nps" placeholder="شاركنا سبب تقييمك أو ملاحظتك على التجربة الإجمالية (اختياري)…" maxlength="450"></textarea>
+        </div>
       </div>
 
       <div class="q-block">
@@ -521,8 +550,8 @@ try {
 
 var $ = function(id){ return document.getElementById(id); };
 
-var REGIONS = ['إقليم الرياض','إقليم الحرمين','إقليم الخليج','الإقليم الجنوبي','الإقليم الشمالي','الإدارة العامة','أخرى'];
-var ROLES   = ['مدير إقليم','مشرف مبيعات','مدير فرع / معرض','إدارة / قسم مساند','أخرى'];
+var FALLBACK_REGIONS = ['إقليم الرياض','إقليم الحرمين','إقليم الخليج','إقليم الجنوب','إقليم الشرقية','الإدارة العامة'];
+var FALLBACK_ROLES   = ['مدير إقليم','مشرف مبيعات','مدير فرع / معرض','الإدارة العامة'];
 var TOPICS  = [
   'البرنامج التدريبي المكثف (د. إيهاب مسلم)',
   'كلمة الرئيس التنفيذي أ. عبد الله آل هادي',
@@ -539,6 +568,16 @@ var LIKERT_LABELS = [
   {v:4, t:'جيد جداً'},
   {v:5, t:'ممتاز'}
 ];
+var RATING_NAMES = {
+  overallCsat:'الرضا العام عن الملتقى',
+  logisticsCheckin:'الاستقبال وإجراءات التسكين والغرف',
+  venueHospitality:'المنتجع والقاعة والضيافة والوجبات',
+  scheduleTime:'تنظيم الجدول الزمني وإدارة الوقت',
+  day1Training:'اليوم الأول — التدريب المكثف',
+  day2Sessions:'اليوم الثاني — جلسات القيادة والمبيعات',
+  day3Events:'اليوم الثالث — حفل التكريم والفعاليات',
+  workImpact:'الأثر العملي والقابلية للتطبيق (ROI)'
+};
 
 var state = {
   region: '',
@@ -554,6 +593,7 @@ var state = {
     day3Events: null,
     workImpact: null
   },
+  comments: {},
   topics: []
 };
 
@@ -576,45 +616,102 @@ function ensureSession(){
     });
 }
 
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
 function updateProgress(){
-  var done = 0, total = 10;
+  var done = 0, total = 11;
   if (state.region) done++;
   if (state.role) done++;
   if (state.nps !== null) done++;
   Object.keys(state.ratings).forEach(function(k){ if (state.ratings[k] !== null) done++; });
-  // Total required = region(1) + role(1) + nps(1) + 8 ratings = 11
-  total = 11;
   var pct = Math.round((done / total) * 100);
   $('progFill').style.width = pct + '%';
   $('progText').textContent = 'التقدّم: ' + pct + '%';
   $('progCount').textContent = done + ' / ' + total;
 }
 
-// Render Region Pills
-$('regionPills').innerHTML = REGIONS.map(function(r){
-  return '<button type="button" class="pill-btn" data-reg="' + r + '">' + r + '</button>';
-}).join('');
-$('regionPills').querySelectorAll('[data-reg]').forEach(function(b){
-  b.onclick = function(){
-    state.region = b.getAttribute('data-reg');
-    $('regionPills').querySelectorAll('[data-reg]').forEach(function(x){ x.classList.remove('active'); });
-    b.classList.add('active');
-    updateProgress();
-  };
-});
+function renderRegionPills(list){
+  var finalList = list.filter(Boolean);
+  if (finalList.indexOf('أخرى') === -1) finalList.push('أخرى');
+  $('regionPills').innerHTML = finalList.map(function(r){
+    return '<button type="button" class="pill-btn' + (state.region===r?' active':'') + '" data-reg="' + esc(r) + '">' + esc(r) + '</button>';
+  }).join('');
+  $('regionPills').querySelectorAll('[data-reg]').forEach(function(b){
+    b.onclick = function(){
+      state.region = b.getAttribute('data-reg');
+      $('regionPills').querySelectorAll('[data-reg]').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      updateProgress();
+    };
+  });
+}
 
-// Render Role Pills
-$('rolePills').innerHTML = ROLES.map(function(r){
-  return '<button type="button" class="pill-btn" data-role="' + r + '">' + r + '</button>';
-}).join('');
-$('rolePills').querySelectorAll('[data-role]').forEach(function(b){
-  b.onclick = function(){
-    state.role = b.getAttribute('data-role');
-    $('rolePills').querySelectorAll('[data-role]').forEach(function(x){ x.classList.remove('active'); });
-    b.classList.add('active');
-    updateProgress();
-  };
-});
+function renderRolePills(list){
+  var finalList = list.filter(Boolean);
+  if (finalList.indexOf('أخرى') === -1) finalList.push('أخرى');
+  $('rolePills').innerHTML = finalList.map(function(r){
+    return '<button type="button" class="pill-btn' + (state.role===r?' active':'') + '" data-role="' + esc(r) + '">' + esc(r) + '</button>';
+  }).join('');
+  $('rolePills').querySelectorAll('[data-role]').forEach(function(b){
+    b.onclick = function(){
+      state.role = b.getAttribute('data-role');
+      $('rolePills').querySelectorAll('[data-role]').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      updateProgress();
+    };
+  });
+}
+
+function loadDynamicMetadata(){
+  renderRegionPills(FALLBACK_REGIONS);
+  renderRolePills(FALLBACK_ROLES);
+  ensureSession().then(function(){
+    return Promise.all([
+      withTimeout(db.collection('regions').get(), 10000).catch(function(){ return null; }),
+      withTimeout(db.collection('people').get(), 10000).catch(function(){ return null; })
+    ]);
+  }).then(function(res){
+    var regSet = {}, roleSet = {};
+    var regSnap = res[0], pplSnap = res[1];
+    if (regSnap){
+      regSnap.forEach(function(d){
+        var nm = String((d.data()||{}).name || '').trim();
+        if (nm) regSet[nm] = 1;
+      });
+    }
+    if (pplSnap){
+      pplSnap.forEach(function(d){
+        var p = d.data() || {};
+        var rg = String(p.region || '').trim();
+        var tl = String(p.title || '').trim();
+        if (rg) regSet[rg] = 1;
+        if (tl) roleSet[tl] = 1;
+      });
+    }
+    var regs = Object.keys(regSet).sort(function(a,b){ return a.localeCompare(b,'ar'); });
+    var roles = Object.keys(roleSet).sort(function(a,b){ return a.localeCompare(b,'ar'); });
+    if (regs.length){
+      renderRegionPills(regs);
+      $('regionLoadHint').classList.add('hidden');
+    } else {
+      $('regionLoadHint').classList.add('hidden');
+    }
+    if (roles.length){
+      renderRolePills(roles);
+      $('roleLoadHint').classList.add('hidden');
+    } else {
+      $('roleLoadHint').classList.add('hidden');
+    }
+  }).catch(function(){
+    $('regionLoadHint').classList.add('hidden');
+    $('roleLoadHint').classList.add('hidden');
+  });
+}
+loadDynamicMetadata();
 
 // Render NPS 0..10
 var npsHtml = '';
@@ -622,6 +719,27 @@ for (var n=0; n<=10; n++){
   npsHtml += '<button type="button" class="nps-btn" data-nps="' + n + '">' + n + '</button>';
 }
 $('npsGrid').innerHTML = npsHtml;
+// Wire NPS comment toggle (mandatory on 0, 1, or 2; optional otherwise)
+var npsCmtBtn = document.querySelector('[data-cmt-btn="nps"]');
+var npsCmtReq = document.querySelector('[data-cmt-req="nps"]');
+var npsCmtBox = document.querySelector('[data-cmt-box="nps"]');
+var npsCmtInp = document.querySelector('[data-cmt-input="nps"]');
+if (npsCmtBtn){
+  npsCmtBtn.onclick = function(){
+    if (state.nps !== null && state.nps <= 2){
+      npsCmtBox.classList.remove('hidden');
+      npsCmtInp.focus();
+      return;
+    }
+    npsCmtBox.classList.toggle('hidden');
+    if (!npsCmtBox.classList.contains('hidden')) npsCmtInp.focus();
+  };
+  npsCmtInp.addEventListener('input', function(){
+    state.comments.nps = this.value.trim();
+    npsCmtBtn.classList.toggle('has-txt', !!state.comments.nps);
+  });
+}
+
 $('npsGrid').querySelectorAll('[data-nps]').forEach(function(b){
   b.onclick = function(){
     var v = Number(b.getAttribute('data-nps'));
@@ -630,21 +748,76 @@ $('npsGrid').querySelectorAll('[data-nps]').forEach(function(b){
       x.classList.remove('sel-det','sel-pas','sel-pro');
     });
     b.classList.add(v <= 6 ? 'sel-det' : (v <= 8 ? 'sel-pas' : 'sel-pro'));
+    var isLowNps = (v <= 2);
+    if (npsCmtReq) npsCmtReq.classList.toggle('hidden', !isLowNps);
+    if (npsCmtBox) npsCmtBox.classList.toggle('req-box', isLowNps);
+    if (isLowNps && npsCmtBox && npsCmtInp){
+      npsCmtBox.classList.remove('hidden');
+      npsCmtInp.placeholder = 'مطلوب: يرجى توضيح سبب التقييم (' + v + ' / 10) لنتمكن من التحسين…';
+      npsCmtInp.focus();
+    } else if (npsCmtInp){
+      npsCmtInp.placeholder = 'شاركنا سبب تقييمك أو ملاحظتك على التجربة الإجمالية (اختياري)…';
+    }
     updateProgress();
   };
 });
 
-// Render Likert 1..5 Grids
+// Render Likert 1..5 Grids + Per-Item Comment Controls (Mandatory on 1 or 2!)
 document.querySelectorAll('[data-rating]').forEach(function(grid){
   var key = grid.getAttribute('data-rating');
   grid.innerHTML = LIKERT_LABELS.map(function(item){
     return '<button type="button" class="lk-btn" data-val="' + item.v + '"><b>' + item.v + '</b><span>' + item.t + '</span></button>';
   }).join('');
+
+  var cmtBar = document.createElement('div');
+  cmtBar.className = 'cmt-bar';
+  cmtBar.innerHTML =
+    '<button type="button" class="cmt-toggle" data-cmt-btn="' + key + '">💬 إضافة تعليق على هذا البند</button>' +
+    '<span class="cmt-req-tag hidden" data-cmt-req="' + key + '">⚠️ التعليق إلزامي عند اختيار 1 أو 2</span>';
+
+  var cmtBox = document.createElement('div');
+  cmtBox.className = 'cmt-box hidden';
+  cmtBox.setAttribute('data-cmt-box', key);
+  cmtBox.innerHTML = '<textarea data-cmt-input="' + key + '" placeholder="اكتب ملاحظتك أو سبب التقييم هنا…" maxlength="450"></textarea>';
+
+  grid.parentNode.appendChild(cmtBar);
+  grid.parentNode.appendChild(cmtBox);
+
+  var cBtn = cmtBar.querySelector('[data-cmt-btn]');
+  var cReq = cmtBar.querySelector('[data-cmt-req]');
+  var cInp = cmtBox.querySelector('textarea');
+
+  cBtn.onclick = function(){
+    var val = state.ratings[key];
+    if (val === 1 || val === 2){
+      cmtBox.classList.remove('hidden');
+      cInp.focus();
+      return;
+    }
+    cmtBox.classList.toggle('hidden');
+    if (!cmtBox.classList.contains('hidden')) cInp.focus();
+  };
+  cInp.addEventListener('input', function(){
+    state.comments[key] = this.value.trim();
+    cBtn.classList.toggle('has-txt', !!state.comments[key]);
+  });
+
   grid.querySelectorAll('.lk-btn').forEach(function(btn){
     btn.onclick = function(){
-      state.ratings[key] = Number(btn.getAttribute('data-val'));
+      var val = Number(btn.getAttribute('data-val'));
+      state.ratings[key] = val;
       grid.querySelectorAll('.lk-btn').forEach(function(x){ x.classList.remove('active'); });
       btn.classList.add('active');
+      var isLow = (val === 1 || val === 2);
+      cReq.classList.toggle('hidden', !isLow);
+      cmtBox.classList.toggle('req-box', isLow);
+      if (isLow){
+        cmtBox.classList.remove('hidden');
+        cInp.placeholder = 'مطلوب: يرجى توضيح سبب التقييم (' + val + ' / 5) لنتمكن من التحسين…';
+        cInp.focus();
+      } else {
+        cInp.placeholder = 'اكتب ملاحظتك أو تعليقك على هذا البند (اختياري)…';
+      }
       updateProgress();
     };
   });
@@ -652,7 +825,7 @@ document.querySelectorAll('[data-rating]').forEach(function(grid){
 
 // Render Multi-Select Topics
 $('topicsPills').innerHTML = TOPICS.map(function(t){
-  return '<button type="button" class="pill-btn" data-topic="' + t + '"><span>' + t + '</span></button>';
+  return '<button type="button" class="pill-btn" data-topic="' + esc(t) + '"><span>' + esc(t) + '</span></button>';
 }).join('');
 $('topicsPills').querySelectorAll('[data-topic]').forEach(function(b){
   b.onclick = function(){
@@ -672,20 +845,10 @@ $('surveyForm').addEventListener('submit', function(e){
 
   var missing = [];
   if (!state.region) missing.push('الإقليم');
-  if (!state.role) missing.push('الدور الوظيفي');
-  if (state.nps === null) missing.push('تقييم التوصية (0–10)');
-  var ratingNames = {
-    overallCsat:'الرضا العام',
-    logisticsCheckin:'الاستقبال والتسكين',
-    venueHospitality:'المنتجع والضيافة',
-    scheduleTime:'الجدول الزمني',
-    day1Training:'اليوم الأول (التدريب)',
-    day2Sessions:'اليوم الثاني (الجلسات)',
-    day3Events:'اليوم الثالث (التكريم والفعاليات)',
-    workImpact:'الأثر العملي في 2027'
-  };
-  Object.keys(ratingNames).forEach(function(k){
-    if (state.ratings[k] === null) missing.push(ratingNames[k]);
+  if (!state.role) missing.push('المسمى الوظيفي');
+  if (state.nps === null) missing.push('تقييم الحماس والتوصية (0–10)');
+  Object.keys(RATING_NAMES).forEach(function(k){
+    if (state.ratings[k] === null) missing.push(RATING_NAMES[k]);
   });
 
   if (missing.length){
@@ -695,8 +858,41 @@ $('surveyForm').addEventListener('submit', function(e){
     return;
   }
 
+  // Enforce mandatory comment on NPS (0-2) and any Likert item rated 1 or 2!
+  var lowMissingKey = null;
+  var lowMissingNames = [];
+  if (state.nps !== null && state.nps <= 2 && !(state.comments.nps && state.comments.nps.trim())){
+    lowMissingKey = 'nps';
+    lowMissingNames.push('تقييم الحماس والتوصية (NPS)');
+  }
+  Object.keys(RATING_NAMES).forEach(function(k){
+    var v = state.ratings[k];
+    if ((v === 1 || v === 2) && !(state.comments[k] && state.comments[k].trim())){
+      if (!lowMissingKey) lowMissingKey = k;
+      lowMissingNames.push(RATING_NAMES[k]);
+    }
+  });
+  if (lowMissingKey){
+    err.textContent = 'يرجى كتابة سبب التقييم (إلزامي عند اختيار 1 أو 2) في: ' + lowMissingNames.join('، ') + '.';
+    err.classList.remove('hidden');
+    var targetBox = document.querySelector('[data-cmt-box="' + lowMissingKey + '"]');
+    if (targetBox){
+      targetBox.classList.remove('hidden');
+      targetBox.scrollIntoView({behavior:'smooth', block:'center'});
+      var ta = targetBox.querySelector('textarea');
+      if (ta) setTimeout(function(){ ta.focus(); }, 300);
+    }
+    return;
+  }
+
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span> جاري حفظ تقييمك…';
+
+  var cleanComments = {};
+  Object.keys(state.comments).forEach(function(k){
+    var v = String(state.comments[k] || '').trim();
+    if (v) cleanComments[k] = v;
+  });
 
   var payload = {
     region: state.region,
@@ -712,6 +908,7 @@ $('surveyForm').addEventListener('submit', function(e){
     day2Sessions: state.ratings.day2Sessions,
     day3Events: state.ratings.day3Events,
     workImpact: state.ratings.workImpact,
+    comments: cleanComments,
     topTopics: state.topics.slice(),
     strengths: $('qStrengths').value.trim(),
     improvements: $('qImprovements').value.trim(),
@@ -725,9 +922,10 @@ $('surveyForm').addEventListener('submit', function(e){
     })
     .then(function(){
       $('doneSummary').innerHTML =
-        '<span class="done-chip">تقييم التوصية: ' + payload.nps + ' / 10</span>' +
+        '<span class="done-chip">تقييم الحماس والتوصية: ' + payload.nps + ' / 10</span>' +
         '<span class="done-chip">الرضا العام: ' + payload.overallCsat + ' / 5</span>' +
-        '<span class="done-chip">' + payload.region + '</span>';
+        '<span class="done-chip">' + esc(payload.region) + '</span>' +
+        '<span class="done-chip">' + esc(payload.role) + '</span>';
       $('surveyForm').classList.add('hidden');
       $('progWrap').classList.add('hidden');
       $('doneView').classList.remove('hidden');

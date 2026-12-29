@@ -13,6 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
@@ -843,9 +844,18 @@
     </section>
 
     <section class="sv-panel d27-surface" style="margin-top:16px">
-      <h3><span>التوصيات والملاحظات والردود التفصيلية</span><span class="badge gold" id="surveyQualCount">0</span></h3>
+      <h3><span>مقارنة الأداء حسب المسمى الوظيفي (التايتل)</span><span class="badge pink" id="surveyRoleBadge">0 مسميات</span></h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>المسمى الوظيفي</th><th>المشاركات</th><th>NPS</th><th>الرضا العام (CSAT)</th><th>التنظيم والتجهيزات</th><th>المحتوى والتدريب</th><th>الأثر العملي (ROI)</th></tr></thead>
+        <tbody id="surveyRolesBody"></tbody>
+      </table></div>
+    </section>
+
+    <section class="sv-panel d27-surface" style="margin-top:16px">
+      <h3><span>التعليقات والتوصيات والردود التفصيلية</span><span class="badge gold" id="surveyQualCount">0</span></h3>
       <div class="qual-tabs" id="surveyQualTabs">
-        <button type="button" class="qual-tab active" data-qtab="improvements">🎯 فرص التحسين</button>
+        <button type="button" class="qual-tab active" data-qtab="itemComments">💬 تعليقات البنود</button>
+        <button type="button" class="qual-tab" data-qtab="improvements">🎯 فرص التحسين</button>
         <button type="button" class="qual-tab" data-qtab="strengths">✨ نقاط القوة</button>
         <button type="button" class="qual-tab" data-qtab="trainingNeeds">📚 احتياجات التدريب 2027</button>
         <button type="button" class="qual-tab" data-qtab="all">📋 كل الردود التفصيلية</button>
@@ -1561,26 +1571,7 @@ function openQuestionPopup(q){
 }
 
 $('exportQaBtn').addEventListener('click', function(){
-  if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
-  var rows = [['موجّه إلى','التصنيف','نص السؤال','التفاصيل والملاحظات','مقدّم السؤال','الحالة','وقت الإرسال','وقت الموافقة']];
-  questions.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(q){
-    rows.push([
-      q.targetName || (q.targetType==='ceo'?'الشيخ عبد الله (CEO)':'أخرى'),
-      q.targetType==='ceo' ? 'الشيخ عبد الله (CEO)' : 'أخرى',
-      q.question || '',
-      q.details || '',
-      q.askerName || 'بدون اسم',
-      q.status==='answered' ? 'تمت الإجابة' : 'معلّق',
-      fmtDate(q.createdAt),
-      q.answeredAt ? fmtDate(q.answeredAt) : ''
-    ]);
-  });
-  var ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = [{wch:28},{wch:20},{wch:44},{wch:40},{wch:20},{wch:14},{wch:18},{wch:18}];
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة والأجوبة');
-  XLSX.writeFile(wb, 'اسئلة-واجوبة-ريكسوس.xlsx');
-  toast('تم تصدير الأسئلة.','good');
+  exportQaExcel();
 });
 
 $('clearQaBtn').addEventListener('click', function(){
@@ -1918,6 +1909,337 @@ function deleteRefsChunked(refs){
   return chain;
 }
 
+/* ================= Executive Styled ExcelJS Engine ================= */
+var XL_C = {
+  plumDark:  'FF3A0620',
+  plum:      'FF4A0A2A',
+  burgundy:  'FF5E0A36',
+  magenta:   'FFA8135F',
+  gold:      'FFC9A45C',
+  goldSoft:  'FFFBF6EC',
+  roseSoft:  'FFFDF7FA',
+  roseTint:  'FFF7E8F0',
+  border:    'FFDFCED8',
+  txtDark:   'FF240917',
+  txtMuted:  'FF6E4E5E',
+  white:     'FFFFFFFF',
+  greenBg:   'FFDCFCE7',
+  greenTxt:  'FF166534',
+  yellowBg:  'FFFEF3C7',
+  yellowTxt: 'FF92400E',
+  redBg:     'FFFFE4E6',
+  redTxt:    'FF9F1239',
+  blueBg:    'FFDBEAFE',
+  blueTxt:   'FF1E40AF',
+  greyBg:    'FFF3F4F6',
+  greyTxt:   'FF4B5563'
+};
+var XL_FONT = 'Cairo';
+
+function xlThinBorder(color){
+  var s = {style:'thin', color:{argb: color || XL_C.border}};
+  return {top:s, bottom:s, left:s, right:s};
+}
+function xlFill(argb){
+  return {type:'pattern', pattern:'solid', fgColor:{argb:argb}};
+}
+function xlBar(pct, len){
+  len = len || 8;
+  var p = Math.max(0, Math.min(100, Number(pct) || 0));
+  var filled = Math.round((p / 100) * len);
+  var s = '';
+  for (var i=0; i<len; i++) s += (i < filled ? '█' : '░');
+  return s + ' ' + Math.round(p) + '%';
+}
+function xlCreateBook(){
+  var wb = new ExcelJS.Workbook();
+  wb.creator = 'شركة درعه — الملتقى السنوي 2027';
+  wb.created = new Date();
+  return wb;
+}
+function xlAddSheet(wb, name, colWidths, freezeRow){
+  var views = [{rightToLeft:true, showGridLines:true}];
+  if (freezeRow) views[0].state = 'frozen', views[0].ySplit = freezeRow;
+  var ws = wb.addWorksheet(name, {
+    views: views,
+    properties: {defaultRowHeight: 22},
+    pageSetup: {orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0}
+  });
+  ws.columns = colWidths.map(function(w){ return {width: w}; });
+  return ws;
+}
+function xlBanner(ws, title, subtitle, colCount){
+  var lastCol = Math.max(colCount, 4);
+  ws.mergeCells(1, 1, 1, lastCol);
+  var c1 = ws.getCell(1, 1);
+  c1.value = title;
+  c1.font = {name:XL_FONT, size:15, bold:true, color:{argb:XL_C.white}};
+  c1.fill = xlFill(XL_C.plum);
+  c1.alignment = {horizontal:'right', vertical:'middle', indent:1};
+  ws.getRow(1).height = 36;
+
+  ws.mergeCells(2, 1, 2, lastCol);
+  var c2 = ws.getCell(2, 1);
+  c2.value = subtitle + '   •   تاريخ التقرير: ' + fmtDate(Date.now());
+  c2.font = {name:XL_FONT, size:10.5, bold:true, color:{argb:XL_C.gold}};
+  c2.fill = xlFill(XL_C.burgundy);
+  c2.alignment = {horizontal:'right', vertical:'middle', indent:1};
+  ws.getRow(2).height = 24;
+
+  // Thin gold accent divider strip
+  ws.mergeCells(3, 1, 3, lastCol);
+  ws.getCell(3, 1).fill = xlFill(XL_C.gold);
+  ws.getRow(3).height = 5;
+
+  ws.getRow(4).height = 10;
+  return 5;
+}
+function xlSectionHeader(ws, rowIdx, title, colCount){
+  ws.mergeCells(rowIdx, 1, rowIdx, Math.max(colCount, 2));
+  var c = ws.getCell(rowIdx, 1);
+  c.value = '▸  ' + title;
+  c.font = {name:XL_FONT, size:12, bold:true, color:{argb:XL_C.burgundy}};
+  c.fill = xlFill(XL_C.roseTint);
+  c.alignment = {horizontal:'right', vertical:'middle', indent:1};
+  for (var col=1; col<=Math.max(colCount,2); col++){
+    ws.getCell(rowIdx, col).border = {
+      top:{style:'thin', color:{argb:XL_C.border}},
+      bottom:{style:'medium', color:{argb:XL_C.gold}},
+      left:{style:'thin', color:{argb:XL_C.border}},
+      right:{style:'thin', color:{argb:XL_C.border}}
+    };
+  }
+  ws.getRow(rowIdx).height = 28;
+  return rowIdx + 1;
+}
+function xlKpiRow(ws, startRow, cards, colsPerCard){
+  colsPerCard = colsPerCard || 1;
+  ws.getRow(startRow).height = 30;
+  ws.getRow(startRow + 1).height = 34;
+  ws.getRow(startRow + 2).height = 24;
+  cards.forEach(function(card, idx){
+    var cStart = idx * colsPerCard + 1;
+    var cEnd = cStart + colsPerCard - 1;
+    if (colsPerCard > 1){
+      ws.mergeCells(startRow, cStart, startRow, cEnd);
+      ws.mergeCells(startRow+1, cStart, startRow+1, cEnd);
+      ws.mergeCells(startRow+2, cStart, startRow+2, cEnd);
+    }
+    var bg = card.bg || XL_C.goldSoft;
+    var accent = card.accent || XL_C.burgundy;
+    var valColor = card.valColor || XL_C.plum;
+
+    var lbl = ws.getCell(startRow, cStart);
+    lbl.value = card.label;
+    lbl.font = {name:XL_FONT, size:10, bold:true, color:{argb:XL_C.txtMuted}};
+    lbl.fill = xlFill(bg);
+    lbl.alignment = {horizontal:'center', vertical:'middle', wrapText:true};
+
+    var val = ws.getCell(startRow+1, cStart);
+    val.value = card.value;
+    val.font = {name:XL_FONT, size:17, bold:true, color:{argb:valColor}};
+    val.fill = xlFill(bg);
+    val.alignment = {horizontal:'center', vertical:'middle'};
+
+    var sub = ws.getCell(startRow+2, cStart);
+    sub.value = card.sub || '';
+    sub.font = {name:XL_FONT, size:9.5, bold:true, color:{argb:accent}};
+    sub.fill = xlFill(bg);
+    sub.alignment = {horizontal:'center', vertical:'middle', wrapText:true};
+
+    for (var cc=cStart; cc<=cEnd; cc++){
+      ws.getCell(startRow, cc).border = {
+        top:{style:'medium', color:{argb:accent}},
+        left:{style:'thin', color:{argb:XL_C.border}},
+        right:{style:'thin', color:{argb:XL_C.border}}
+      };
+      ws.getCell(startRow+1, cc).border = {
+        left:{style:'thin', color:{argb:XL_C.border}},
+        right:{style:'thin', color:{argb:XL_C.border}}
+      };
+      ws.getCell(startRow+2, cc).border = {
+        bottom:{style:'thin', color:{argb:XL_C.border}},
+        left:{style:'thin', color:{argb:XL_C.border}},
+        right:{style:'thin', color:{argb:XL_C.border}}
+      };
+    }
+  });
+  ws.getRow(startRow + 3).height = 12;
+  return startRow + 4;
+}
+function xlStyleTable(ws, startRow, headers, rows, opts){
+  opts = opts || {};
+  var centerCols = opts.centerCols || {};
+  var ltrCols = opts.ltrCols || {};
+  var styleCell = opts.styleCell || null;
+  var colCount = headers.length;
+
+  var hRow = ws.getRow(startRow);
+  hRow.height = 28;
+  headers.forEach(function(h, idx){
+    var cell = hRow.getCell(idx + 1);
+    cell.value = h;
+    cell.font = {name:XL_FONT, size:10.5, bold:true, color:{argb:XL_C.white}};
+    cell.fill = xlFill(XL_C.burgundy);
+    cell.alignment = {horizontal: centerCols[idx] ? 'center' : 'right', vertical:'middle', wrapText:true};
+    cell.border = {
+      top:{style:'thin', color:{argb:XL_C.plumDark}},
+      bottom:{style:'medium', color:{argb:XL_C.gold}},
+      left:{style:'thin', color:{argb:'FF7A2250'}},
+      right:{style:'thin', color:{argb:'FF7A2250'}}
+    };
+  });
+
+  if (!rows.length){
+    ws.mergeCells(startRow+1, 1, startRow+1, colCount);
+    var emptyCell = ws.getCell(startRow+1, 1);
+    emptyCell.value = opts.emptyText || 'لا توجد بيانات مسجلة حتى الآن';
+    emptyCell.font = {name:XL_FONT, size:10.5, color:{argb:XL_C.txtMuted}};
+    emptyCell.fill = xlFill(XL_C.roseSoft);
+    emptyCell.alignment = {horizontal:'center', vertical:'middle'};
+    emptyCell.border = xlThinBorder();
+    ws.getRow(startRow+1).height = 26;
+    return startRow + 2;
+  }
+
+  rows.forEach(function(rData, rIdx){
+    var excelRow = ws.getRow(startRow + 1 + rIdx);
+    var isAlt = (rIdx % 2 === 1);
+    var maxLines = 1;
+    rData.forEach(function(v, cIdx){
+      var cell = excelRow.getCell(cIdx + 1);
+      cell.value = v;
+      cell.font = {name:XL_FONT, size:10, bold:!!(opts.boldCols && opts.boldCols[cIdx]), color:{argb:XL_C.txtDark}};
+      cell.fill = xlFill(isAlt ? XL_C.roseSoft : XL_C.white);
+      cell.alignment = {
+        horizontal: centerCols[cIdx] ? 'center' : (ltrCols[cIdx] ? 'left' : 'right'),
+        vertical: 'middle',
+        wrapText: true
+      };
+      cell.border = xlThinBorder();
+      var txt = String(v == null ? '' : v);
+      var colW = (ws.columns[cIdx] && ws.columns[cIdx].width) || 18;
+      var estLines = Math.max(1, txt.split('\n').length, Math.ceil(txt.length / Math.max(colW - 3, 10)));
+      if (estLines > maxLines) maxLines = estLines;
+      if (styleCell) styleCell(cell, v, rIdx, cIdx, rData);
+    });
+    excelRow.height = Math.min(130, Math.max(24, maxLines * 17 + 8));
+  });
+
+  if (opts.autoFilter){
+    ws.autoFilter = {
+      from: {row: startRow, column: 1},
+      to: {row: startRow + rows.length, column: colCount}
+    };
+  }
+  return startRow + 1 + rows.length;
+}
+function xlPaintBadge(cell, bg, txt, bold){
+  cell.fill = xlFill(bg);
+  cell.font = {name:XL_FONT, size:10, bold:(bold !== false), color:{argb:txt}};
+  cell.alignment = {horizontal:'center', vertical:'middle', wrapText:true};
+}
+function xlDownload(wb, filename){
+  return wb.xlsx.writeBuffer().then(function(buf){
+    var blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+  });
+}
+
+function exportQaExcel(){
+  if (!window.ExcelJS){
+    if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
+    var fbRows = [['موجّه إلى','التصنيف','نص السؤال','التفاصيل والملاحظات','مقدّم السؤال','الحالة','وقت الإرسال','وقت الموافقة']];
+    questions.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(q){
+      fbRows.push([q.targetName||(q.targetType==='ceo'?'الشيخ عبد الله (CEO)':'أخرى'), q.targetType==='ceo'?'الشيخ عبد الله (CEO)':'أخرى', q.question||'', q.details||'', q.askerName||'بدون اسم', q.status==='answered'?'تمت الإجابة':'معلّق', fmtDate(q.createdAt), q.answeredAt?fmtDate(q.answeredAt):'']);
+    });
+    var fbWb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(fbWb, XLSX.utils.aoa_to_sheet(fbRows), 'الأسئلة والأجوبة');
+    XLSX.writeFile(fbWb, 'اسئلة-واجوبة-ريكسوس.xlsx');
+    toast('تم تصدير الأسئلة.','good');
+    return;
+  }
+
+  var wb = xlCreateBook();
+  var sorted = questions.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); });
+  var total = sorted.length;
+  var ceoCnt = sorted.filter(function(q){ return q.targetType==='ceo'; }).length;
+  var othCnt = total - ceoCnt;
+  var ansCnt = sorted.filter(function(q){ return q.status==='answered'; }).length;
+  var pndCnt = total - ansCnt;
+  var ansPct = total ? Math.round((ansCnt / total) * 100) : 0;
+
+  // Sheet 1: Dashboard
+  var ws1 = xlAddSheet(wb, 'ملخص الأسئلة والأجوبة', [32, 22, 22, 18, 24]);
+  var r = xlBanner(ws1, 'تقرير لوحة الأسئلة والأجوبة (Q&A) — الملتقى السنوي لشركة درعه 2027', 'منتجع ريكسوس أبحر جدة • نشارككم الريادة والقيادة', 5);
+  r = xlKpiRow(ws1, r, [
+    {label:'إجمالي الأسئلة', value:total, sub:'جميع المشاركات', bg:XL_C.roseTint, accent:XL_C.burgundy, valColor:XL_C.plum},
+    {label:'للشيخ عبد الله (CEO)', value:ceoCnt, sub: total ? Math.round((ceoCnt/total)*100)+'%' : '0%', bg:XL_C.goldSoft, accent:XL_C.gold, valColor:XL_C.yellowTxt},
+    {label:'إدارات وأشخاص أخرى', value:othCnt, sub: total ? Math.round((othCnt/total)*100)+'%' : '0%', bg:XL_C.blueBg, accent:XL_C.blueTxt, valColor:XL_C.blueTxt},
+    {label:'تمت الإجابة', value:ansCnt, sub:'نسبة الإنجاز ' + ansPct + '%', bg:XL_C.greenBg, accent:XL_C.greenTxt, valColor:XL_C.greenTxt},
+    {label:'أسئلة معلّقة', value:pndCnt, sub:'بانتظار العرض', bg: pndCnt ? XL_C.yellowBg : XL_C.greyBg, accent: pndCnt ? XL_C.yellowTxt : XL_C.greyTxt, valColor: pndCnt ? XL_C.yellowTxt : XL_C.greyTxt}
+  ], 1);
+
+  r = xlSectionHeader(ws1, r, 'توزيع الأسئلة حسب الجهة الموجّهة إليها', 5);
+  var byTarget = {};
+  sorted.forEach(function(q){
+    var key = q.targetType==='ceo' ? 'الشيخ عبد الله (CEO)' : (q.targetName || 'أخرى');
+    if (!byTarget[key]) byTarget[key] = {total:0, answered:0, pending:0};
+    byTarget[key].total++;
+    if (q.status==='answered') byTarget[key].answered++; else byTarget[key].pending++;
+  });
+  var tRows = Object.keys(byTarget).sort(function(a,b){ return byTarget[b].total - byTarget[a].total; }).map(function(k){
+    var d = byTarget[k];
+    var pct = d.total ? Math.round((d.answered / d.total) * 100) : 0;
+    return [k, d.total, d.answered, d.pending, xlBar(pct, 10)];
+  });
+  xlStyleTable(ws1, r, ['الجهة / الشخص','إجمالي الأسئلة','تمت الإجابة','معلّق','مؤشر الإنجاز'], tRows, {
+    centerCols:{1:1, 2:1, 3:1, 4:1}, boldCols:{0:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===2 && Number(v)>0) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+      if (cIdx===3 && Number(v)>0) xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+    }
+  });
+
+  // Sheet 2: Full Q&A Table
+  var ws2 = xlAddSheet(wb, 'جميع الأسئلة والأجوبة', [8, 24, 22, 46, 40, 20, 15, 19, 19], 5);
+  var r2 = xlBanner(ws2, 'سجل جميع الأسئلة والأجوبة التفصيلي — الملتقى السنوي 2027', 'يشمل الأسئلة الموجّهة للرئيس التنفيذي والإدارات الأخرى مع تفاصيلها وحالة الإجابة', 9);
+  var qRows = sorted.map(function(q, i){
+    return [
+      i + 1,
+      q.targetType==='ceo' ? 'الشيخ عبد الله (CEO)' : 'إدارة / شخص آخر',
+      q.targetName || (q.targetType==='ceo' ? 'الشيخ عبد الله (CEO)' : 'أخرى'),
+      q.question || '',
+      q.details || '—',
+      q.askerName || 'بدون اسم',
+      q.status==='answered' ? 'تمت الإجابة' : 'معلّق',
+      fmtDate(q.createdAt),
+      q.answeredAt ? fmtDate(q.answeredAt) : '—'
+    ];
+  });
+  xlStyleTable(ws2, r2, ['#','التصنيف','موجّه إلى','نص السؤال','التفاصيل والملاحظات','مقدّم السؤال','الحالة','وقت الإرسال','وقت الموافقة'], qRows, {
+    autoFilter:true, centerCols:{0:1, 1:1, 6:1, 7:1, 8:1}, boldCols:{3:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===1){
+        if (String(v).indexOf('CEO')>-1) xlPaintBadge(cell, XL_C.goldSoft, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.roseTint, XL_C.burgundy);
+      }
+      if (cIdx===6){
+        if (v==='تمت الإجابة') xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+      }
+    }
+  });
+
+  xlDownload(wb, 'اسئلة-واجوبة-ريكسوس.xlsx').then(function(){
+    toast('تم تصدير تقرير الأسئلة والأجوبة المنسّق بنجاح.','good');
+  }).catch(function(){ toast('تعذر التصدير.','bad'); });
+}
+
 /* ================= Excel (with Employee ID) ================= */
 var dz = $('excelDropzone');
 dz.addEventListener('click', function(){ $('excelInput').click(); });
@@ -1929,16 +2251,66 @@ dz.addEventListener('drop', function(e){
 });
 
 $('templateBtn').addEventListener('click', function(){
+  if (window.ExcelJS){
+    var wb = xlCreateBook();
+    // Sheet 1 MUST start with header row at Row 1 so importRows() parses it cleanly on re-upload
+    var ws = xlAddSheet(wb, 'الموظفون', [18, 28, 34, 24, 22], 1);
+    var headers = ['الرقم الوظيفي','الاسم','الإيميل','التايتل','الإقليم'];
+    var hRow = ws.getRow(1);
+    hRow.height = 30;
+    headers.forEach(function(h, idx){
+      var c = hRow.getCell(idx + 1);
+      c.value = h;
+      c.font = {name:XL_FONT, size:11, bold:true, color:{argb:XL_C.white}};
+      c.fill = xlFill(XL_C.plum);
+      c.alignment = {horizontal:'center', vertical:'middle'};
+      c.border = {top:{style:'thin',color:{argb:XL_C.plumDark}}, bottom:{style:'medium',color:{argb:XL_C.gold}}, left:{style:'thin',color:{argb:'FF7A2250'}}, right:{style:'thin',color:{argb:'FF7A2250'}}};
+    });
+    var sampleRow = ws.getRow(2);
+    sampleRow.height = 24;
+    ['1001','مثال (يُتجاهل عند الرفع)','example@deraah.com.sa','مدير فرع','إقليم الرياض'].forEach(function(val, idx){
+      var c = sampleRow.getCell(idx + 1);
+      c.value = val;
+      c.font = {name:XL_FONT, size:10, color:{argb:XL_C.txtMuted}};
+      c.fill = xlFill(XL_C.goldSoft);
+      c.alignment = {horizontal: (idx===0?'center':(idx===2?'left':'right')), vertical:'middle'};
+      c.border = xlThinBorder();
+    });
+    for (var r=3; r<=40; r++){
+      var er = ws.getRow(r);
+      er.height = 22;
+      for (var col=1; col<=5; col++){
+        var ec = er.getCell(col);
+        ec.fill = xlFill(r%2===0 ? XL_C.roseSoft : XL_C.white);
+        ec.border = xlThinBorder();
+        ec.font = {name:XL_FONT, size:10, color:{argb:XL_C.txtDark}};
+        ec.alignment = {horizontal: (col===1?'center':(col===3?'left':'right')), vertical:'middle'};
+      }
+    }
+    var wsGuide = xlAddSheet(wb, 'تعليمات التعبئة', [22, 56]);
+    var gr = xlBanner(wsGuide, 'دليل تعبئة قالب موظفي ملتقى درعه 2027', 'تُرفع ورقة «الموظفون» مباشرة في لوحة الأدمن', 2);
+    xlStyleTable(wsGuide, gr, ['اسم العمود','طريقة التعبئة المطلوبة'], [
+      ['الرقم الوظيفي','إلزامي وفريد لكل موظف — يُستخدم لتسجيل دخول الموظف في بوابة اختيار الغرف'],
+      ['الاسم','إلزامي — الاسم الكامل للموظف باللغة العربية أو الإنجليزية'],
+      ['الإيميل','إلزامي وفريد — البريد الإلكتروني الرسمي للموظف'],
+      ['التايتل','المسمى الوظيفي (يظهر تلقائياً في بوابة الغرف وفي خيارات الاستبيان العلمي)'],
+      ['الإقليم','اسم الإقليم أو الإدارة (يُضاف تلقائياً لقائمة الأقاليم ويظهر ديناميكياً في الاستبيان)']
+    ], {boldCols:{0:1}});
+    xlDownload(wb, 'قالب-رغبات-الغرف.xlsx').then(function(){
+      toast('تم تحميل القالب المنسّق بنجاح.','good');
+    });
+    return;
+  }
   var rows = [
     ['الرقم الوظيفي','الاسم','الإيميل','التايتل','الإقليم'],
     ['1001','مثال','example@deraah.com.sa','مدير فرع','الرياض']
   ];
   if (window.XLSX){
-    var ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{wch:16},{wch:26},{wch:32},{wch:20},{wch:18}];
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'الموظفون');
-    XLSX.writeFile(wb, 'قالب-رغبات-الغرف.xlsx');
+    var wsFallback = XLSX.utils.aoa_to_sheet(rows);
+    wsFallback['!cols'] = [{wch:16},{wch:26},{wch:32},{wch:20},{wch:18}];
+    var wbFallback = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wbFallback, wsFallback, 'الموظفون');
+    XLSX.writeFile(wbFallback, 'قالب-رغبات-الغرف.xlsx');
   } else {
     var csv = '\uFEFF' + rows.map(function(r){ return r.join(','); }).join('\n');
     var a = document.createElement('a');
@@ -2038,38 +2410,148 @@ function importRows(rows){
 
 $('exportBtn').addEventListener('click', function(){
   var pairs = pairedMap();
-  var seen = {}, pairRows = [['الرقم الوظيفي (١)','الشخص الأول','التايتل','الإقليم','الرقم الوظيفي (٢)','الشخص الثاني','التايتل','الإقليم','التاريخ']];
+  var seen = {}, pairList = [];
   Object.keys(pairs).forEach(function(email){
     var r = pairs[email].request;
     if (seen[r.id]) return; seen[r.id]=1;
-    var a = personOf(r.fromEmail), b = personOf(r.toEmail);
-    pairRows.push([a.empId||'',a.name,a.title||'',a.region||'',b.empId||'',b.name,b.title||'',b.region||'',fmtDate(r.confirmedAt)]);
+    pairList.push(r);
   });
-  var freeRows = [['الرقم الوظيفي','الاسم','الإيميل','التايتل','الإقليم','الحالة']];
-  Object.keys(people).forEach(function(email){
+  var totalEmp = Object.keys(people).length;
+  var pairedEmp = Object.keys(pairs).filter(function(e){ return people[e]; }).length;
+  var waitingList = [], availList = [];
+  Object.keys(people).sort(function(a,b){
+    return String(people[a].region||'').localeCompare(String(people[b].region||''),'ar') ||
+           String(people[a].name||'').localeCompare(String(people[b].name||''),'ar');
+  }).forEach(function(email){
     if (pairs[email]) return;
     var p = people[email];
     var waiting = requests.some(function(r){
       return (r.fromEmail===email||r.toEmail===email) && (r.status==='pending'||r.status==='accepted');
     });
-    freeRows.push([p.empId||'',p.name,email,p.title||'',p.region||'',waiting?'قيد الانتظار':'متاح']);
+    if (waiting) waitingList.push({p:p, status:'قيد الانتظار'});
+    else availList.push({p:p, status:'متاح'});
   });
-  var reqRows = [['الرقم الوظيفي (من)','من','الرقم الوظيفي (إلى)','إلى','الرغبة','الحالة','الإرسال','التأكيد']];
+  var freeAll = waitingList.concat(availList);
   var statusAr = {pending:'بانتظار الرد',accepted:'معلقة',confirmed:'مؤكدة',
     rejected:'مرفوض',expired:'انتهت المهلة',superseded:'مغلق',cancelled:'ملغي',dissolved:'تم الفض'};
-  requests.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(r){
-    var a = personOf(r.fromEmail), b = personOf(r.toEmail);
-    reqRows.push([a.empId||'', a.name, b.empId||'', b.name, r.rank,
-      statusAr[r.status]||r.status, fmtDate(r.createdAt), r.confirmedAt?fmtDate(r.confirmedAt):'']);
-  });
-  if (window.XLSX){
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pairRows), 'الغرف المؤكدة');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(freeRows), 'بدون غرفة');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(reqRows), 'الطلبات');
-    XLSX.writeFile(wb, 'نتيجة-رغبات-الغرف.xlsx');
+
+  if (!window.ExcelJS){
+    if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
+    var pRowsFb = [['الرقم الوظيفي (١)','الشخص الأول','التايتل','الإقليم','الرقم الوظيفي (٢)','الشخص الثاني','التايتل','الإقليم','التاريخ']];
+    pairList.forEach(function(r){
+      var a = personOf(r.fromEmail), b = personOf(r.toEmail);
+      pRowsFb.push([a.empId||'',a.name,a.title||'',a.region||'',b.empId||'',b.name,b.title||'',b.region||'',fmtDate(r.confirmedAt)]);
+    });
+    var fRowsFb = [['الرقم الوظيفي','الاسم','الإيميل','التايتل','الإقليم','الحالة']].concat(freeAll.map(function(x){
+      return [x.p.empId||'',x.p.name,x.p.email,x.p.title||'',x.p.region||'',x.status];
+    }));
+    var rqFb = [['الرقم الوظيفي (من)','من','الرقم الوظيفي (إلى)','إلى','الرغبة','الحالة','الإرسال','التأكيد']];
+    requests.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(r){
+      var a = personOf(r.fromEmail), b = personOf(r.toEmail);
+      rqFb.push([a.empId||'',a.name,b.empId||'',b.name,r.rank,statusAr[r.status]||r.status,fmtDate(r.createdAt),r.confirmedAt?fmtDate(r.confirmedAt):'']);
+    });
+    var wbFb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wbFb, XLSX.utils.aoa_to_sheet(pRowsFb), 'الغرف المؤكدة');
+    XLSX.utils.book_append_sheet(wbFb, XLSX.utils.aoa_to_sheet(fRowsFb), 'بدون غرفة');
+    XLSX.utils.book_append_sheet(wbFb, XLSX.utils.aoa_to_sheet(rqFb), 'الطلبات');
+    XLSX.writeFile(wbFb, 'نتيجة-رغبات-الغرف.xlsx');
     toast('تم التصدير.','good');
+    return;
   }
+
+  var wb = xlCreateBook();
+  var pctDone = totalEmp ? Math.round((pairedEmp / totalEmp) * 100) : 0;
+
+  // Sheet 1: Room Allocation Dashboard
+  var wsDash = xlAddSheet(wb, 'لوحة ملخص التسكين', [28, 18, 22, 18, 19, 24]);
+  var r = xlBanner(wsDash, 'لوحة متابعة تسكين الغرف — الملتقى السنوي لشركة درعه 2027', 'منتجع ريكسوس أبحر جدة • ملخص الإشغال والغرف المؤكدة حسب الأقاليم', 6);
+  r = xlKpiRow(wsDash, r, [
+    {label:'إجمالي المسجلين', value:totalEmp, sub:'موظف مسجّل', bg:XL_C.roseTint, accent:XL_C.burgundy, valColor:XL_C.plum},
+    {label:'الغرف المؤكدة', value:pairList.length, sub:pairedEmp + ' موظف مسكّن', bg:XL_C.greenBg, accent:XL_C.greenTxt, valColor:XL_C.greenTxt},
+    {label:'نسبة إنجاز التسكين', value:pctDone + '%', sub: pairedEmp + ' من ' + totalEmp + ' موظف', bg:XL_C.goldSoft, accent:XL_C.gold, valColor:XL_C.yellowTxt},
+    {label:'قيد الانتظار', value:waitingList.length, sub:'طلبات نشطة', bg:XL_C.yellowBg, accent:XL_C.yellowTxt, valColor:XL_C.yellowTxt},
+    {label:'متاحون للاختيار', value:availList.length, sub:'لم يرسلوا بعد', bg:XL_C.blueBg, accent:XL_C.blueTxt, valColor:XL_C.blueTxt},
+    {label:'إجمالي الطلبات', value:requests.length, sub:'في سجل النظام', bg:XL_C.greyBg, accent:XL_C.greyTxt, valColor:XL_C.txtDark}
+  ], 1);
+
+  r = xlSectionHeader(wsDash, r, 'توزيع حالة التسكين حسب الأقاليم', 6);
+  var regStat = {};
+  Object.keys(people).forEach(function(em){
+    var p = people[em], rg = p.region || 'غير محدد';
+    if (!regStat[rg]) regStat[rg] = {total:0, paired:0, waiting:0, avail:0};
+    regStat[rg].total++;
+    if (pairs[em]) regStat[rg].paired++;
+    else if (requests.some(function(rq){ return (rq.fromEmail===em||rq.toEmail===em) && (rq.status==='pending'||rq.status==='accepted'); })) regStat[rg].waiting++;
+    else regStat[rg].avail++;
+  });
+  var regRows = Object.keys(regStat).sort(function(a,b){ return regStat[b].total - regStat[a].total; }).map(function(rg){
+    var d = regStat[rg], p = d.total ? Math.round((d.paired / d.total) * 100) : 0;
+    return [rg, d.total, d.paired, d.waiting, d.avail, xlBar(p, 10)];
+  });
+  xlStyleTable(wsDash, r, ['الإقليم','إجمالي الموظفين','مؤكد في غرفة','قيد الانتظار','متاح','نسبة التسكين'], regRows, {
+    centerCols:{1:1, 2:1, 3:1, 4:1, 5:1}, boldCols:{0:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===2 && Number(v)>0) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+      if (cIdx===3 && Number(v)>0) xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+      if (cIdx===4 && Number(v)>0) xlPaintBadge(cell, XL_C.blueBg, XL_C.blueTxt);
+    }
+  });
+
+  // Sheet 2: Confirmed Rooms
+  var wsPairs = xlAddSheet(wb, 'الغرف المؤكدة', [10, 14, 24, 20, 20, 14, 24, 20, 20, 18], 5);
+  var rP = xlBanner(wsPairs, 'كشف الغرف المؤكدة — منتجع ريكسوس أبحر جدة 2027', 'إجمالي الغرف المؤكدة: ' + pairList.length + ' غرفة (' + pairedEmp + ' موظف)', 10);
+  var pairRows = pairList.map(function(rq, i){
+    var a = personOf(rq.fromEmail), b = personOf(rq.toEmail);
+    return ['غرفة ' + (i+1), a.empId||'—', a.name, a.title||'—', a.region||'—', b.empId||'—', b.name, b.title||'—', b.region||'—', fmtDate(rq.confirmedAt)];
+  });
+  xlStyleTable(wsPairs, rP, ['رقم الغرفة','الرقم الوظيفي (١)','الشخص الأول','التايتل (١)','الإقليم (١)','الرقم الوظيفي (٢)','الشخص الثاني','التايتل (٢)','الإقليم (٢)','تاريخ التأكيد'], pairRows, {
+    autoFilter:true, centerCols:{0:1, 1:1, 5:1, 9:1}, boldCols:{0:1, 2:1, 6:1},
+    emptyText:'لا توجد غرف مؤكدة حتى الآن',
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===0) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+    }
+  });
+
+  // Sheet 3: Without Room
+  var wsFree = xlAddSheet(wb, 'بدون غرفة', [15, 26, 30, 22, 22, 16], 5);
+  var rF = xlBanner(wsFree, 'كشف الموظفين بدون غرفة مؤكدة حتى الآن', 'قيد الانتظار: ' + waitingList.length + '  •  متاحون للاختيار: ' + availList.length, 6);
+  var freeRows = freeAll.map(function(x){
+    return [x.p.empId||'—', x.p.name, x.p.email, x.p.title||'—', x.p.region||'—', x.status];
+  });
+  xlStyleTable(wsFree, rF, ['الرقم الوظيفي','الاسم','الإيميل','التايتل','الإقليم','الحالة'], freeRows, {
+    autoFilter:true, centerCols:{0:1, 5:1}, ltrCols:{2:1}, boldCols:{1:1},
+    emptyText:'جميع الموظفين تم تسكينهم بنجاح!',
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===5){
+        if (v==='قيد الانتظار') xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.blueBg, XL_C.blueTxt);
+      }
+    }
+  });
+
+  // Sheet 4: Requests Log
+  var wsReqs = xlAddSheet(wb, 'سجل الطلبات', [15, 24, 15, 24, 11, 16, 18, 18], 5);
+  var rRq = xlBanner(wsReqs, 'السجل الكامل لطلبات اختيار الغرف', 'إجمالي الطلبات المسجلة: ' + requests.length, 8);
+  var reqRows = requests.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).map(function(rq){
+    var a = personOf(rq.fromEmail), b = personOf(rq.toEmail);
+    return [a.empId||'—', a.name, b.empId||'—', b.name, 'رغبة ' + rq.rank, statusAr[rq.status]||rq.status, fmtDate(rq.createdAt), rq.confirmedAt ? fmtDate(rq.confirmedAt) : '—'];
+  });
+  xlStyleTable(wsReqs, rRq, ['ID (من)','المرسل','ID (إلى)','المستقبل','الترتيب','الحالة','تاريخ الإرسال','تاريخ التأكيد'], reqRows, {
+    autoFilter:true, centerCols:{0:1, 2:1, 4:1, 5:1, 6:1, 7:1}, boldCols:{1:1, 3:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===5){
+        if (v==='مؤكدة') xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (v==='بانتظار الرد') xlPaintBadge(cell, XL_C.blueBg, XL_C.blueTxt);
+        else if (v==='معلقة') xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else if (v==='مرفوض' || v==='تم الفض' || v==='ملغي') xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+        else xlPaintBadge(cell, XL_C.greyBg, XL_C.greyTxt);
+      }
+    }
+  });
+
+  xlDownload(wb, 'نتيجة-رغبات-الغرف.xlsx').then(function(){
+    toast('تم تصدير تقرير الغرف والتسكين المنسّق بنجاح.','good');
+  }).catch(function(){ toast('تعذر التصدير.','bad'); });
 });
 
 
@@ -2084,6 +2566,47 @@ var SURVEY_DIMS = [
   {key:'day3Events',       label:'اليوم ٣ — التكريم والـ Gamification',   group:'content'},
   {key:'workImpact',       label:'الأثر العملي وقابلية التطبيق (ROI)',    group:'impact'}
 ];
+var SURVEY_COMMENT_LABELS = {
+  nps:              'الحماس والتوصية (NPS)',
+  overallCsat:      'الرضا العام عن الملتقى (CSAT)',
+  logisticsCheckin: 'الاستقبال والتسكين وإجراءات الغرف',
+  venueHospitality: 'منتجع ريكسوس والقاعة والضيافة',
+  scheduleTime:     'الجدول الزمني وإدارة الوقت',
+  day1Training:     'اليوم ١ — التدريب المكثف (د. إيهاب)',
+  day2Sessions:     'اليوم ٢ — القيادة والمبيعات والماركات',
+  day3Events:       'اليوم ٣ — التكريم والـ Gamification',
+  workImpact:       'الأثر العملي وقابلية التطبيق (ROI)'
+};
+var SURVEY_COMMENT_KEYS = ['nps','overallCsat','logisticsCheckin','venueHospitality','scheduleTime','day1Training','day2Sessions','day3Events','workImpact'];
+surveyQualTab = 'itemComments';
+
+function collectItemComments(list){
+  var out = [];
+  list.forEach(function(s){
+    var cmts = s.comments || {};
+    SURVEY_COMMENT_KEYS.forEach(function(k){
+      var txt = String(cmts[k] || '').trim();
+      if (!txt) return;
+      var isNps = (k === 'nps');
+      var score = isNps ? Number(s.nps) : Number(s[k]);
+      var maxScore = isNps ? 10 : 5;
+      var isLow = isNps ? (score <= 2) : (score === 1 || score === 2);
+      out.push({
+        key: k,
+        label: SURVEY_COMMENT_LABELS[k] || k,
+        score: score,
+        maxScore: maxScore,
+        isLow: isLow,
+        text: txt,
+        region: s.region || 'غير محدد',
+        role: s.role || 'غير محدد',
+        respondentName: s.respondentName || '',
+        createdAt: s.createdAt || 0
+      });
+    });
+  });
+  return out;
+}
 
 function avgOf(arr, key){
   var vals = arr.map(function(x){ return Number(x[key]); }).filter(function(v){ return !isNaN(v) && v > 0; });
@@ -2111,6 +2634,23 @@ function calcNps(arr){
   return {score:score, total:total, pro:pro, pas:pas, det:det, proPct:proPct, pasPct:pasPct, detPct:detPct, label:label};
 }
 
+function buildGroupMetrics(arr, field){
+  var byG = {};
+  arr.forEach(function(s){
+    var g = s[field] || 'غير محدد';
+    (byG[g] = byG[g] || []).push(s);
+  });
+  return Object.keys(byG).sort(function(a,b){ return byG[b].length - byG[a].length; }).map(function(g){
+    var list = byG[g];
+    var rn = calcNps(list);
+    var rCsat = top2Pct(list, 'overallCsat');
+    var opsAvg = (avgOf(list,'logisticsCheckin') + avgOf(list,'venueHospitality') + avgOf(list,'scheduleTime')) / 3;
+    var cntAvg = (avgOf(list,'day1Training') + avgOf(list,'day2Sessions') + avgOf(list,'day3Events')) / 3;
+    var impAvg = avgOf(list, 'workImpact');
+    return {name:g, count:list.length, nps:rn.score, csat:rCsat, ops:opsAvg, cnt:cntAvg, roi:impAvg};
+  });
+}
+
 function renderSurveyDashboard(){
   var total = surveys.length;
   $('surveyTabCount').textContent = total;
@@ -2124,16 +2664,16 @@ function renderSurveyDashboard(){
   var npsStr = total ? (nps.score > 0 ? ('+' + nps.score) : String(nps.score)) : '—';
 
   $('surveyKpiGrid').innerHTML =
-    '<div class="sv-kpi kpi-nps"><b style="color:' + npsColor + '">' + npsStr + '</b><small>' + nps.label + '</small><span>مؤشر صافي الترويج (NPS)</span></div>' +
+    '<div class="sv-kpi kpi-nps"><b style="color:' + npsColor + '">' + npsStr + '</b><small>' + nps.label + '</small><span>مؤشر الحماس والتوصية (NPS)</span></div>' +
     '<div class="sv-kpi"><b style="color:#4ade80">' + (total ? csatPct + '%' : '—') + '</b><small>' + (total ? csatAvg.toFixed(2) + ' / 5' : '—') + '</small><span>الرضا العام (CSAT)</span></div>' +
     '<div class="sv-kpi"><b style="color:#E4C47E">' + (total ? roiPct + '%' : '—') + '</b><small>' + (total ? roiAvg.toFixed(2) + ' / 5' : '—') + '</small><span>الأثر العملي (ROI 2027)</span></div>' +
     '<div class="sv-kpi"><b style="color:#fff">' + total + '</b><small>' + (total ? 'استجابة مكتملة' : 'بانتظار الردود') + '</small><span>إجمالي المشاركات</span></div>';
 
   $('npsBreakdownBox').innerHTML =
     '<div class="nps-legend">' +
-      '<span style="color:#4ade80">🟢 مروّجون (9–10): ' + nps.pro + ' (' + nps.proPct + '%)</span>' +
+      '<span style="color:#4ade80">🟢 متحمسون ومروّجون (9–10): ' + nps.pro + ' (' + nps.proPct + '%)</span>' +
       '<span style="color:#E4C47E">🟡 محايدون (7–8): ' + nps.pas + ' (' + nps.pasPct + '%)</span>' +
-      '<span style="color:#fb7185">🔴 منتقدون (0–6): ' + nps.det + ' (' + nps.detPct + '%)</span>' +
+      '<span style="color:#fb7185">🔴 غير راضين (0–6): ' + nps.det + ' (' + nps.detPct + '%)</span>' +
     '</div>' +
     '<div class="nps-bar-track">' +
       '<div class="nps-seg-pro" style="width:' + nps.proPct + '%"></div>' +
@@ -2141,12 +2681,13 @@ function renderSurveyDashboard(){
       '<div class="nps-seg-det" style="width:' + nps.detPct + '%"></div>' +
     '</div>';
 
-  // Driver Analysis ranked highest to lowest
   if (!total){
     $('surveyDriversWrap').innerHTML = '<div class="qa-empty">ستظهر نتائج تحليل المحاور فور وصول أول مشاركة</div>';
     $('surveyTopicsWrap').innerHTML = '<div class="qa-empty">سيظهر ترتيب أكثر المحاور فائدة تلقائياً</div>';
     $('surveyRegionsBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد بيانات بعد</td></tr>';
     $('surveyRegionBadge').textContent = '0 أقاليم';
+    $('surveyRolesBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">لا توجد بيانات بعد</td></tr>';
+    $('surveyRoleBadge').textContent = '0 مسميات';
     $('surveyQualCount').textContent = '0';
     $('surveyQualWrap').innerHTML = '<div class="qa-empty">لا توجد ملاحظات أو ردود بعد</div>';
     return;
@@ -2166,7 +2707,6 @@ function renderSurveyDashboard(){
     '</div>';
   }).join('');
 
-  // Top Valued Topics Ranking
   var topicCounts = {};
   surveys.forEach(function(s){
     (s.topTopics || []).forEach(function(t){ topicCounts[t] = (topicCounts[t] || 0) + 1; });
@@ -2183,44 +2723,63 @@ function renderSurveyDashboard(){
       }).join('')
     : '<div class="qa-empty">لم يختر المشاركون محاور مفضلة بعد</div>';
 
-  // Regional Comparison Table
-  var byReg = {};
-  surveys.forEach(function(s){
-    var rg = s.region || 'غير محدد';
-    (byReg[rg] = byReg[rg] || []).push(s);
-  });
-  var regKeys = Object.keys(byReg).sort(function(a,b){ return byReg[b].length - byReg[a].length; });
-  $('surveyRegionBadge').textContent = regKeys.length + ' أقاليم';
-  $('surveyRegionsBody').innerHTML = regKeys.map(function(rg){
-    var arr = byReg[rg];
-    var rn = calcNps(arr);
-    var rCsat = top2Pct(arr, 'overallCsat');
-    var opsAvg = (avgOf(arr,'logisticsCheckin') + avgOf(arr,'venueHospitality') + avgOf(arr,'scheduleTime')) / 3;
-    var cntAvg = (avgOf(arr,'day1Training') + avgOf(arr,'day2Sessions') + avgOf(arr,'day3Events')) / 3;
-    var impAvg = avgOf(arr, 'workImpact');
-    var npsBadgeCls = rn.score >= 50 ? 'green' : (rn.score >= 20 ? 'gold' : 'red');
-    return '<tr>' +
-      '<td><b>' + esc(rg) + '</b></td>' +
-      '<td>' + arr.length + '</td>' +
-      '<td><span class="badge ' + npsBadgeCls + '">' + (rn.score>0?'+':'') + rn.score + '</span></td>' +
-      '<td>' + rCsat + '%</td>' +
-      '<td>' + opsAvg.toFixed(2) + ' / 5</td>' +
-      '<td>' + cntAvg.toFixed(2) + ' / 5</td>' +
-      '<td><b>' + impAvg.toFixed(2) + ' / 5</b></td>' +
-    '</tr>';
-  }).join('');
+  function renderGroupTable(tbodyId, badgeId, suffix, rows){
+    $(badgeId).textContent = rows.length + ' ' + suffix;
+    $(tbodyId).innerHTML = rows.map(function(g){
+      var npsBadgeCls = g.nps >= 50 ? 'green' : (g.nps >= 20 ? 'gold' : 'red');
+      return '<tr>' +
+        '<td><b>' + esc(g.name) + '</b></td>' +
+        '<td>' + g.count + '</td>' +
+        '<td><span class="badge ' + npsBadgeCls + '">' + (g.nps>0?'+':'') + g.nps + '</span></td>' +
+        '<td>' + g.csat + '%</td>' +
+        '<td>' + g.ops.toFixed(2) + ' / 5</td>' +
+        '<td>' + g.cnt.toFixed(2) + ' / 5</td>' +
+        '<td><b>' + g.roi.toFixed(2) + ' / 5</b></td>' +
+      '</tr>';
+    }).join('');
+  }
+  renderGroupTable('surveyRegionsBody', 'surveyRegionBadge', 'أقاليم', buildGroupMetrics(surveys, 'region'));
+  renderGroupTable('surveyRolesBody', 'surveyRoleBadge', 'مسميات', buildGroupMetrics(surveys, 'role'));
 
   renderSurveyQualitative();
 }
 
 function renderSurveyQualitative(){
   var sorted = surveys.slice().sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+  if (surveyQualTab === 'itemComments'){
+    var cmts = collectItemComments(sorted);
+    // Prioritize low-rating mandatory explanations at the top!
+    cmts.sort(function(a,b){ return (b.isLow - a.isLow) || ((b.createdAt||0) - (a.createdAt||0)); });
+    $('surveyQualCount').textContent = cmts.length + ' تعليق';
+    if (!cmts.length){
+      $('surveyQualWrap').innerHTML = '<div class="qa-empty">لا توجد تعليقات على البنود مسجلة بعد</div>';
+      return;
+    }
+    $('surveyQualWrap').innerHTML = '<div class="qual-list">' + cmts.map(function(c){
+      var scCls = c.isLow ? 'red' : (c.score >= (c.maxScore===10 ? 9 : 4) ? 'green' : 'gold');
+      return '<div class="qual-item" style="' + (c.isLow ? 'border-color:rgba(251,113,133,.5);background:rgba(244,63,94,.08)' : '') + '">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+          '<span class="badge ' + scCls + '">' + (c.isLow ? '⚠️ تقييم منخفض: ' : 'التقييم: ') + c.score + ' / ' + c.maxScore + '</span>' +
+          '<b style="color:#E4C47E;font-size:13.5px">' + esc(c.label) + '</b>' +
+        '</div>' +
+        '<p>' + esc(c.text) + '</p>' +
+        '<div class="qual-meta">' +
+          '<span class="badge gold">' + esc(c.region) + '</span>' +
+          '<span class="badge grey">' + esc(c.role) + '</span>' +
+          (c.respondentName ? '<span class="badge blue">👤 ' + esc(c.respondentName) + '</span>' : '') +
+          '<span style="color:var(--muted);font-size:11.5px;margin-inline-start:auto">' + esc(fmtDate(c.createdAt)) + '</span>' +
+        '</div></div>';
+    }).join('') + '</div>';
+    return;
+  }
+
   if (surveyQualTab === 'all'){
     $('surveyQualCount').textContent = sorted.length + ' رد';
     $('surveyQualWrap').innerHTML = '<div class="table-wrap"><table>' +
-      '<thead><tr><th>الإقليم</th><th>الدور</th><th>الاسم</th><th>NPS</th><th>الرضا</th><th>التدريب</th><th>الأثر</th><th>التاريخ</th></tr></thead>' +
+      '<thead><tr><th>الإقليم</th><th>التايتل</th><th>الاسم</th><th>NPS</th><th>الرضا</th><th>التدريب</th><th>الأثر</th><th>التعليقات</th><th>التاريخ</th></tr></thead>' +
       '<tbody>' + sorted.map(function(s){
         var nc = s.nps >= 9 ? 'green' : (s.nps >= 7 ? 'gold' : 'red');
+        var cCount = Object.keys(s.comments || {}).filter(function(k){ return String(s.comments[k]||'').trim(); }).length;
         return '<tr><td><b>' + esc(s.region||'—') + '</b></td>' +
           '<td>' + esc(s.role||'—') + '</td>' +
           '<td>' + esc(s.respondentName||'مجهول') + '</td>' +
@@ -2228,10 +2787,12 @@ function renderSurveyQualitative(){
           '<td>' + (s.overallCsat||'—') + ' / 5</td>' +
           '<td>' + (s.day1Training||'—') + ' / 5</td>' +
           '<td>' + (s.workImpact||'—') + ' / 5</td>' +
+          '<td>' + (cCount ? '<span class="badge pink">💬 ' + cCount + '</span>' : '—') + '</td>' +
           '<td>' + esc(fmtDate(s.createdAt)) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     return;
   }
+
   var items = sorted.filter(function(s){ return s[surveyQualTab] && String(s[surveyQualTab]).trim(); });
   $('surveyQualCount').textContent = items.length + ' ملاحظة';
   if (!items.length){
@@ -2260,59 +2821,215 @@ $('surveyQualTabs').querySelectorAll('[data-qtab]').forEach(function(btn){
 });
 
 $('exportSurveyBtn').addEventListener('click', function(){
-  if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
   if (!surveys.length){ toast('لا توجد ردود لتصديرها بعد.','bad'); return; }
 
   var nps = calcNps(surveys);
-  var summaryRows = [
-    ['تقرير تحليل استبيان الملتقى السنوي لشركة درعه 2027 — منتجع ريكسوس أبحر جدة', ''],
-    ['إجمالي المشاركات', surveys.length],
-    ['صافي نقاط الترويج (NPS)', nps.score + ' (' + nps.label + ')'],
-    ['المروّجون (9–10)', nps.pro + ' (' + nps.proPct + '%)'],
-    ['المحايدون (7–8)', nps.pas + ' (' + nps.pasPct + '%)'],
-    ['المنتقدون (0–6)', nps.det + ' (' + nps.detPct + '%)'],
-    ['', ''],
-    ['المحور', 'المتوسط من 5', 'نسبة الرضا (4 و 5)']
-  ];
-  SURVEY_DIMS.forEach(function(d){
-    summaryRows.push([d.label, Number(avgOf(surveys, d.key).toFixed(2)), top2Pct(surveys, d.key) + '%']);
+  var csatPct = top2Pct(surveys, 'overallCsat');
+  var csatAvg = avgOf(surveys, 'overallCsat');
+  var roiPct  = top2Pct(surveys, 'workImpact');
+  var roiAvg  = avgOf(surveys, 'workImpact');
+  var sortedAsc = surveys.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); });
+  var regMetrics = buildGroupMetrics(surveys, 'region');
+  var roleMetrics = buildGroupMetrics(surveys, 'role');
+  var allItemCmts = collectItemComments(sortedAsc);
+
+  if (!window.ExcelJS){
+    if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
+    var wbFb = XLSX.utils.book_new();
+    var sRowsFb = [['المؤشر','القيمة']].concat([['إجمالي المشاركات', surveys.length],['NPS', nps.score],['CSAT %', csatPct+'%']]);
+    XLSX.utils.book_append_sheet(wbFb, XLSX.utils.aoa_to_sheet(sRowsFb), 'الملخص');
+    XLSX.writeFile(wbFb, 'تقرير-استبيان-الملتقى-2027.xlsx');
+    toast('تم تصدير التقرير.','good');
+    return;
+  }
+
+  var wb = xlCreateBook();
+
+  // ===== SHEET 1: EXECUTIVE DASHBOARD & NPS =====
+  var ws1 = xlAddSheet(wb, 'لوحة المؤشرات والـ NPS', [38, 22, 20, 21, 26]);
+  var r = xlBanner(ws1, 'التقرير التنفيذي لتحليل استبيان الملتقى السنوي لشركة درعه 2027', 'منتجع ريكسوس أبحر جدة • مؤشرات NPS و CSAT والأثر العملي (ROI)', 5);
+
+  var npsBg = nps.score >= 50 ? XL_C.greenBg : (nps.score >= 20 ? XL_C.goldSoft : XL_C.redBg);
+  var npsTxt = nps.score >= 50 ? XL_C.greenTxt : (nps.score >= 20 ? XL_C.yellowTxt : XL_C.redTxt);
+  r = xlKpiRow(ws1, r, [
+    {label:'إجمالي المشاركات', value:surveys.length, sub:'استجابة مكتملة', bg:XL_C.roseTint, accent:XL_C.burgundy, valColor:XL_C.plum},
+    {label:'مؤشر الحماس والتوصية (NPS)', value:(nps.score>0?'+':'')+nps.score, sub:nps.label, bg:npsBg, accent:npsTxt, valColor:npsTxt},
+    {label:'الرضا العام (CSAT)', value:csatPct + '%', sub:csatAvg.toFixed(2) + ' من 5', bg:csatPct>=80?XL_C.greenBg:XL_C.goldSoft, accent:csatPct>=80?XL_C.greenTxt:XL_C.yellowTxt, valColor:csatPct>=80?XL_C.greenTxt:XL_C.yellowTxt},
+    {label:'الأثر العملي (ROI 2027)', value:roiPct + '%', sub:roiAvg.toFixed(2) + ' من 5', bg:XL_C.goldSoft, accent:XL_C.gold, valColor:XL_C.plum},
+    {label:'تعليقات البنود المسجلة', value:allItemCmts.length, sub:allItemCmts.filter(function(c){return c.isLow;}).length + ' توضيح لتقييم منخفض', bg:XL_C.blueBg, accent:XL_C.blueTxt, valColor:XL_C.blueTxt}
+  ], 1);
+
+  r = xlSectionHeader(ws1, r, 'توزيع فئات مؤشر الحماس والتوصية (NPS Breakdown)', 5);
+  r = xlStyleTable(ws1, r, ['الفئة','النطاق','العدد','النسبة المئوية','المؤشر البصري'], [
+    ['متحمسون ومروّجون (Promoters)', '9 – 10', nps.pro, nps.proPct + '%', xlBar(nps.proPct, 8)],
+    ['محايدون (Passives)', '7 – 8', nps.pas, nps.pasPct + '%', xlBar(nps.pasPct, 8)],
+    ['غير راضين / منتقدون (Detractors)', '0 – 6', nps.det, nps.detPct + '%', xlBar(nps.detPct, 8)]
+  ], {
+    centerCols:{1:1, 2:1, 3:1, 4:1}, boldCols:{0:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===0 || cIdx===3){
+        if (rIdx===0) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (rIdx===1) xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+      }
+    }
+  });
+  ws1.getRow(r).height = 12; r++;
+
+  r = xlSectionHeader(ws1, r, 'تحليل المحاور التفصيلي (Driver Analysis — مرتّب من الأعلى للأقل)', 5);
+  var rankedDims = SURVEY_DIMS.map(function(d){
+    var avg = avgOf(surveys, d.key);
+    var t2 = top2Pct(surveys, d.key);
+    var lowCnt = surveys.filter(function(s){ var v=Number(s[d.key]); return v===1||v===2; }).length;
+    var ratingLabel = avg >= 4.2 ? 'ممتاز' : (avg >= 3.5 ? 'جيد جداً' : (avg >= 3.0 ? 'متوسط' : 'أولوية تحسين'));
+    return {label:d.label, avg:Number(avg.toFixed(2)), t2:t2, lowCnt:lowCnt, status:ratingLabel, bar:xlBar((avg/5)*100, 8)};
+  }).sort(function(a,b){ return b.avg - a.avg; });
+
+  r = xlStyleTable(ws1, r, ['المحور','المتوسط من 5','نسبة الرضا (4 و 5)','التقييم التنفيذي','المؤشر البصري'], rankedDims.map(function(d){
+    return [d.label, d.avg, d.t2 + '%', d.status, d.bar];
+  }), {
+    centerCols:{1:1, 2:1, 3:1, 4:1}, boldCols:{0:1, 1:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===3){
+        if (v==='ممتاز') xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (v==='جيد جداً') xlPaintBadge(cell, XL_C.blueBg, XL_C.blueTxt);
+        else if (v==='متوسط') xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+      }
+    }
+  });
+  ws1.getRow(r).height = 12; r++;
+
+  r = xlSectionHeader(ws1, r, 'أكثر المحاور والجلسات فائدة للمشاركين (اختيار متعدد)', 5);
+  var topicCounts = {};
+  surveys.forEach(function(s){ (s.topTopics || []).forEach(function(t){ topicCounts[t] = (topicCounts[t]||0)+1; }); });
+  var topicRows = Object.keys(topicCounts).map(function(t){
+    var pct = Math.round((topicCounts[t] / surveys.length) * 100);
+    return [t, topicCounts[t], pct + '%', pct>=50?'أعلى فائدة':'مفيد', xlBar(pct, 8)];
+  }).sort(function(a,b){ return b[1] - a[1]; });
+  xlStyleTable(ws1, r, ['المحور / الجلسة','عدد الاختيارات','نسبة المشاركين','التصنيف','المؤشر البصري'], topicRows, {
+    centerCols:{1:1, 2:1, 3:1, 4:1}, boldCols:{0:1},
+    emptyText:'لم يختر المشاركون محاور مفضلة بعد',
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===3 && v==='أعلى فائدة') xlPaintBadge(cell, XL_C.goldSoft, XL_C.yellowTxt);
+    }
   });
 
-  var byReg = {};
-  surveys.forEach(function(s){ var r = s.region||'غير محدد'; (byReg[r]=byReg[r]||[]).push(s); });
-  var regRows = [['الإقليم','عدد المشاركات','NPS','نسبة الرضا العام (CSAT)','متوسط التنظيم والتجهيزات','متوسط المحتوى والتدريب','متوسط الأثر العملي (ROI)']];
-  Object.keys(byReg).forEach(function(r){
-    var arr = byReg[r], rn = calcNps(arr);
-    var ops = (avgOf(arr,'logisticsCheckin')+avgOf(arr,'venueHospitality')+avgOf(arr,'scheduleTime'))/3;
-    var cnt = (avgOf(arr,'day1Training')+avgOf(arr,'day2Sessions')+avgOf(arr,'day3Events'))/3;
-    regRows.push([r, arr.length, rn.score, top2Pct(arr,'overallCsat')+'%', Number(ops.toFixed(2)), Number(cnt.toFixed(2)), Number(avgOf(arr,'workImpact').toFixed(2))]);
+  // ===== SHEET 2: REGIONS & JOB TITLES COMPARISON =====
+  var ws2 = xlAddSheet(wb, 'الأقاليم والمسميات', [28, 14, 14, 18, 20, 20, 18, 24]);
+  var r2 = xlBanner(ws2, 'مقارنة الأداء حسب الأقاليم والمسميات الوظيفية (التايتل)', 'تحليل مقارن لـ NPS والرضا العام والتنظيم والمحتوى والأثر العملي (ROI)', 8);
+  r2 = xlSectionHeader(ws2, r2, 'أولاً: مقارنة الأداء حسب الأقاليم (' + regMetrics.length + ' إقليم)', 8);
+  r2 = xlStyleTable(ws2, r2, ['الإقليم','المشاركات','NPS','الرضا العام (CSAT)','التنظيم والتجهيزات / 5','المحتوى والتدريب / 5','الأثر العملي (ROI) / 5','مؤشر الرضا'], regMetrics.map(function(g){
+    return [g.name, g.count, g.nps, g.csat + '%', Number(g.ops.toFixed(2)), Number(g.cnt.toFixed(2)), Number(g.roi.toFixed(2)), xlBar(g.csat, 8)];
+  }), {
+    centerCols:{1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1}, boldCols:{0:1, 6:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===2){
+        var n = Number(v);
+        if (n >= 50) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (n >= 20) xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+      }
+    }
+  });
+  ws2.getRow(r2).height = 14; r2++;
+
+  r2 = xlSectionHeader(ws2, r2, 'ثانياً: مقارنة الأداء حسب المسمى الوظيفي / التايتل (' + roleMetrics.length + ' مسمى)', 8);
+  xlStyleTable(ws2, r2, ['المسمى الوظيفي (التايتل)','المشاركات','NPS','الرضا العام (CSAT)','التنظيم والتجهيزات / 5','المحتوى والتدريب / 5','الأثر العملي (ROI) / 5','مؤشر الرضا'], roleMetrics.map(function(g){
+    return [g.name, g.count, g.nps, g.csat + '%', Number(g.ops.toFixed(2)), Number(g.cnt.toFixed(2)), Number(g.roi.toFixed(2)), xlBar(g.csat, 8)];
+  }), {
+    centerCols:{1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1}, boldCols:{0:1, 6:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===2){
+        var n = Number(v);
+        if (n >= 50) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (n >= 20) xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+      }
+    }
   });
 
-  var rawRows = [[
-    'التاريخ','الإقليم','الدور الوظيفي','الاسم / الرقم (اختياري)','NPS (0-10)','تصنيف NPS',
+  // ===== SHEET 3: PER-ITEM COMMENTS & QUALITATIVE RECOMMENDATIONS =====
+  var ws3 = xlAddSheet(wb, 'التعليقات والتوصيات', [28, 16, 16, 46, 20, 20, 18]);
+  var r3 = xlBanner(ws3, 'تعليقات البنود وتوضيحات التقييمات المنخفضة والتوصيات التطويرية', 'تُبرز التقييمات المنخفضة (1 أو 2) باللون الأحمر لسهولة المتابعة الفورية والتحسين', 7);
+  r3 = xlSectionHeader(ws3, r3, 'أولاً: تعليقات البنود الفردية (' + allItemCmts.length + ' تعليق)', 7);
+  var sortedCmts = allItemCmts.slice().sort(function(a,b){ return (b.isLow - a.isLow) || ((b.createdAt||0)-(a.createdAt||0)); });
+  r3 = xlStyleTable(ws3, r3, ['البند / المحور','التقييم','الأولوية','نص التعليق / سبب التقييم','الإقليم','المسمى الوظيفي','الاسم (اختياري)'], sortedCmts.map(function(c){
+    return [c.label, c.score + ' / ' + c.maxScore, c.isLow ? '⚠️ أولوية تحسين' : 'ملاحظة إضافية', c.text, c.region, c.role, c.respondentName || 'مجهول'];
+  }), {
+    centerCols:{1:1, 2:1}, boldCols:{0:1},
+    emptyText:'لا توجد تعليقات فردية على البنود حتى الآن',
+    styleCell:function(cell, v, rIdx, cIdx){
+      var cObj = sortedCmts[rIdx];
+      if (!cObj) return;
+      if (cIdx===1 || cIdx===2){
+        if (cObj.isLow) xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+        else xlPaintBadge(cell, XL_C.blueBg, XL_C.blueTxt);
+      }
+    }
+  });
+  ws3.getRow(r3).height = 14; r3++;
+
+  r3 = xlSectionHeader(ws3, r3, 'ثانياً: التوصيات العامة ونقاط القوة واحتياجات التدريب 2027', 7);
+  var qualRows = [];
+  sortedAsc.forEach(function(s){
+    if (s.improvements && s.improvements.trim()) qualRows.push(['فرصة تحسين', 'NPS: ' + s.nps, 'تطوير قادم', s.improvements.trim(), s.region||'—', s.role||'—', s.respondentName||'مجهول']);
+    if (s.strengths && s.strengths.trim()) qualRows.push(['نقطة قوة', 'NPS: ' + s.nps, 'استمرارية', s.strengths.trim(), s.region||'—', s.role||'—', s.respondentName||'مجهول']);
+    if (s.trainingNeeds && s.trainingNeeds.trim()) qualRows.push(['احتياج تدريبي 2027', 'NPS: ' + s.nps, 'خطة التدريب', s.trainingNeeds.trim(), s.region||'—', s.role||'—', s.respondentName||'مجهول']);
+  });
+  xlStyleTable(ws3, r3, ['نوع التوصية','NPS','التصنيف','الملاحظة / المقترح','الإقليم','المسمى الوظيفي','الاسم (اختياري)'], qualRows, {
+    centerCols:{0:1, 1:1, 2:1}, boldCols:{0:1},
+    emptyText:'لا توجد توصيات مكتوبة حتى الآن',
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===0){
+        if (v==='فرصة تحسين') xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else if (v==='نقطة قوة') xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else xlPaintBadge(cell, XL_C.roseTint, XL_C.burgundy);
+      }
+    }
+  });
+
+  // ===== SHEET 4: COMPLETE RAW RESPONSES =====
+  var ws4 = xlAddSheet(wb, 'جميع الردود التفصيلية', [17, 20, 20, 18, 11, 13, 11, 12, 12, 12, 12, 12, 12, 12, 34, 34, 32, 32, 32], 5);
+  var r4 = xlBanner(ws4, 'قاعدة بيانات الردود الكاملة — استبيان ملتقى درعه 2027', 'جدول تفصيلي قابل للتصفية والفرز يشمل كافة التقييمات وتعليقات البنود والتوصيات', 19);
+  var rawHeaders = [
+    'التاريخ','الإقليم','المسمى الوظيفي','الاسم (اختياري)','NPS (0-10)','تصنيف NPS',
     'الرضا العام','الاستقبال والتسكين','المنتجع والضيافة','الجدول الزمني',
-    'اليوم 1 التدريب','اليوم 2 الجلسات','اليوم 3 التكريم والفعاليات','الأثر العملي 2027',
-    'أكثر المحاور فائدة','نقاط القوة','فرص التحسين','احتياجات التدريب 2027'
-  ]];
-  surveys.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(s){
-    var catAr = s.nps >= 9 ? 'مروّج' : (s.nps >= 7 ? 'محايد' : 'منتقد');
-    rawRows.push([
-      fmtDate(s.createdAt), s.region||'', s.role||'', s.respondentName||'', s.nps, catAr,
+    'اليوم 1 التدريب','اليوم 2 الجلسات','اليوم 3 التكريم','الأثر العملي ROI',
+    'تعليقات البنود','أكثر المحاور فائدة','نقاط القوة','فرص التحسين','احتياجات التدريب 2027'
+  ];
+  var rawRows = sortedAsc.map(function(s){
+    var catAr = s.nps >= 9 ? 'متحمس ومروّج' : (s.nps >= 7 ? 'محايد' : 'غير راضٍ');
+    var cmtSummary = SURVEY_COMMENT_KEYS.map(function(k){
+      var t = String((s.comments || {})[k] || '').trim();
+      return t ? ('[' + SURVEY_COMMENT_LABELS[k] + ']: ' + t) : '';
+    }).filter(Boolean).join('\n');
+    return [
+      fmtDate(s.createdAt), s.region||'', s.role||'', s.respondentName||'مجهول', s.nps, catAr,
       s.overallCsat||'', s.logisticsCheckin||'', s.venueHospitality||'', s.scheduleTime||'',
       s.day1Training||'', s.day2Sessions||'', s.day3Events||'', s.workImpact||'',
-      (s.topTopics||[]).join(' | '), s.strengths||'', s.improvements||'', s.trainingNeeds||''
-    ]);
+      cmtSummary || '—', (s.topTopics||[]).join(' | '), s.strengths||'', s.improvements||'', s.trainingNeeds||''
+    ];
+  });
+  xlStyleTable(ws4, r4, rawHeaders, rawRows, {
+    autoFilter:true, centerCols:{0:1, 4:1, 5:1, 6:1, 7:1, 8:1, 9:1, 10:1, 11:1, 12:1, 13:1}, boldCols:{1:1, 4:1},
+    styleCell:function(cell, v, rIdx, cIdx){
+      if (cIdx===5){
+        if (v==='متحمس ومروّج') xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+        else if (v==='محايد') xlPaintBadge(cell, XL_C.yellowBg, XL_C.yellowTxt);
+        else xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+      }
+      if (cIdx>=6 && cIdx<=13){
+        var num = Number(v);
+        if (num===1 || num===2) xlPaintBadge(cell, XL_C.redBg, XL_C.redTxt);
+        else if (num===5) xlPaintBadge(cell, XL_C.greenBg, XL_C.greenTxt);
+      }
+    }
   });
 
-  var wb = XLSX.utils.book_new();
-  var ws1 = XLSX.utils.aoa_to_sheet(summaryRows); ws1['!cols'] = [{wch:44},{wch:18},{wch:18}];
-  var ws2 = XLSX.utils.aoa_to_sheet(regRows);     ws2['!cols'] = [{wch:20},{wch:14},{wch:10},{wch:20},{wch:22},{wch:22},{wch:20}];
-  var ws3 = XLSX.utils.aoa_to_sheet(rawRows);     ws3['!cols'] = [{wch:18},{wch:16},{wch:18},{wch:20},{wch:10},{wch:10},{wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:12},{wch:14},{wch:12},{wch:36},{wch:34},{wch:34},{wch:34}];
-  XLSX.utils.book_append_sheet(wb, ws1, 'الملخص التنفيذي والـ NPS');
-  XLSX.utils.book_append_sheet(wb, ws2, 'تحليل الأقاليم');
-  XLSX.utils.book_append_sheet(wb, ws3, 'جميع الردود التفصيلية');
-  XLSX.writeFile(wb, 'تقرير-استبيان-الملتقى-2027.xlsx');
-  toast('تم تصدير تقرير الاستبيان بنجاح.','good');
+  xlDownload(wb, 'تقرير-استبيان-الملتقى-2027.xlsx').then(function(){
+    toast('تم تصدير تقرير الاستبيان التنفيذي المنسّق بنجاح.','good');
+  }).catch(function(){ toast('تعذر التصدير.','bad'); });
 });
 
 $('clearSurveyBtn').addEventListener('click', function(){
