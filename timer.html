@@ -386,28 +386,77 @@
   }
   .dig-colon.dim{opacity:.38}
 
-  /* ===== Display Mode 3: Sculpted Flip Blocks (0 3 : 0 0) ===== */
+  /* ===== Display Mode 3: REAL 3D Mechanical Split-Flap Flip Clock (0 3 : 0 0) ===== */
   .blocks-wrap{
     display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0;
   }
-  .blk-row{display:flex;align-items:center;justify-content:center;gap:clamp(8px, 1.5vw, 16px)}
-  .blk-pair{display:flex;flex-direction:column;align-items:center;gap:8px}
-  .blk-digits{display:flex;gap:clamp(6px, 1vw, 10px)}
-  .blk-tile{
-    position:relative;overflow:hidden;
-    width:clamp(64px, 12vw, 104px);height:clamp(94px, 18vw, 148px);
-    border-radius:18px;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(180deg, #5E0A36 0%, #3E0622 49%, #2D0419 51%, #4A0A2A 100%);
-    border:1.5px solid var(--ring-color);
-    box-shadow:0 18px 40px rgba(0,0,0,.52), 0 0 22px var(--ring-glow);
-    font-size:clamp(3.4rem, 9vw, 5.8rem);font-weight:900;line-height:1;color:#fff;
+  .blk-row{display:flex;align-items:center;justify-content:center;gap:clamp(10px, 1.8vw, 18px)}
+  .blk-pair{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .blk-digits{display:flex;gap:clamp(7px, 1.1vw, 12px)}
+  .flip-card{
+    position:relative;
+    width:clamp(70px, 12.5vw, 114px);
+    height:clamp(104px, 18.5vw, 162px);
+    font-size:clamp(3.8rem, 9.5vw, 6.4rem);
+    font-weight:900;line-height:1;color:#fff;
     font-variant-numeric:tabular-nums;
+    perspective:900px;
+    border-radius:18px;
+    box-shadow:0 18px 42px rgba(0,0,0,.55), 0 0 24px var(--ring-glow);
   }
-  .blk-tile::after{
-    content:'';position:absolute;left:0;right:0;top:50%;height:2px;
-    background:rgba(0,0,0,.42);box-shadow:0 1px 0 rgba(255,255,255,.12);
+  .fc-half{
+    position:absolute;left:0;right:0;height:50%;overflow:hidden;
+    border:1.5px solid var(--ring-color);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
   }
-  .blk-pair span{font-size:13px;font-weight:800;color:var(--gold-hi)}
+  .fc-half span{
+    position:absolute;left:0;right:0;height:200%;
+    display:flex;align-items:center;justify-content:center;
+    text-shadow:0 6px 20px rgba(0,0,0,.45);
+  }
+  .fc-top, .fc-flap-top{
+    top:0;border-bottom:1px solid rgba(0,0,0,.55);
+    border-radius:18px 18px 0 0;
+    background:linear-gradient(180deg, #640C3A 0%, #440726 100%);
+  }
+  .fc-top span, .fc-flap-top span{top:0}
+  .fc-bottom, .fc-flap-bottom{
+    bottom:0;border-top:1px solid rgba(255,255,255,.12);
+    border-radius:0 0 18px 18px;
+    background:linear-gradient(180deg, #32041C 0%, #4E0A2D 100%);
+  }
+  .fc-bottom span, .fc-flap-bottom span{top:-100%}
+  .fc-flap-top{
+    z-index:3;transform-origin:center bottom;transform:rotateX(0deg);
+    visibility:hidden;
+  }
+  .fc-flap-bottom{
+    z-index:4;transform-origin:center top;transform:rotateX(90deg);
+    visibility:hidden;
+  }
+  /* Center mechanical hinge notch */
+  .flip-card::after{
+    content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;z-index:6;
+    background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.35) 15%,rgba(0,0,0,.35) 85%,rgba(0,0,0,.7));
+    pointer-events:none;
+  }
+  .flip-card.flipping .fc-flap-top{
+    visibility:visible;
+    animation:flapFoldDown .27s cubic-bezier(.55,.05,.85,.35) forwards;
+  }
+  .flip-card.flipping .fc-flap-bottom{
+    visibility:visible;
+    animation:flapUnfoldDown .27s cubic-bezier(.15,.65,.35,1) .27s forwards;
+  }
+  @keyframes flapFoldDown{
+    0%{transform:rotateX(0deg);filter:brightness(1)}
+    100%{transform:rotateX(-90deg);filter:brightness(.45)}
+  }
+  @keyframes flapUnfoldDown{
+    0%{transform:rotateX(90deg);filter:brightness(.55)}
+    100%{transform:rotateX(0deg);filter:brightness(1)}
+  }
+  .blk-pair span.blk-lbl{font-size:13.5px;font-weight:800;color:var(--gold-hi)}
 
   /* ===== Display Mode 4: Ultra-Giant Cinema Stage ===== */
   .minimal-wrap{
@@ -470,11 +519,13 @@
   }
   body.stage-mode .dig-colon{font-size:clamp(6rem, 20vh, 14rem);margin-bottom:44px}
   body.stage-mode .dig-unit span,
-  body.stage-mode .blk-pair span{font-size:20px}
-  body.stage-mode .blk-tile{
-    width:clamp(108px, 15vw, 195px);height:clamp(160px, 28vh, 290px);
-    font-size:clamp(6.2rem, 21vh, 14.5rem);border-radius:26px;border-width:2.5px;
+  body.stage-mode .blk-pair span.blk-lbl{font-size:20px}
+  body.stage-mode .flip-card{
+    width:clamp(118px, 15.5vw, 205px);height:clamp(176px, 30vh, 305px);
+    font-size:clamp(6.8rem, 22vh, 15rem);border-radius:26px;
   }
+  body.stage-mode .fc-top, body.stage-mode .fc-flap-top{border-radius:26px 26px 0 0;border-width:2.5px}
+  body.stage-mode .fc-bottom, body.stage-mode .fc-flap-bottom{border-radius:0 0 26px 26px;border-width:2.5px}
   body.stage-mode .minimal-digits{
     font-size:clamp(8rem, 30vh, 21rem);
   }
@@ -560,22 +611,31 @@
       </div>
     </div>
 
-    <!-- Display Style 3: Sculpted Flip Blocks -->
+    <!-- Display Style 3: Real 3D Split-Flap Flip Clock -->
     <div class="blocks-wrap hidden" id="blocksWrap">
       <div class="blk-row ltr" id="blkRow">
         <div class="blk-pair hidden" id="blkHrPair">
-          <div class="blk-digits"><div class="blk-tile" id="bH1">0</div><div class="blk-tile" id="bH2">0</div></div>
-          <span>ساعات</span>
+          <div class="blk-digits">
+            <div class="flip-card" id="fcH1" data-val="0"><div class="fc-half fc-top"><span>0</span></div><div class="fc-half fc-bottom"><span>0</span></div><div class="fc-half fc-flap-top"><span>0</span></div><div class="fc-half fc-flap-bottom"><span>0</span></div></div>
+            <div class="flip-card" id="fcH2" data-val="0"><div class="fc-half fc-top"><span>0</span></div><div class="fc-half fc-bottom"><span>0</span></div><div class="fc-half fc-flap-top"><span>0</span></div><div class="fc-half fc-flap-bottom"><span>0</span></div></div>
+          </div>
+          <span class="blk-lbl">ساعات</span>
         </div>
         <div class="dig-colon hidden" id="blkHrColon">:</div>
         <div class="blk-pair">
-          <div class="blk-digits"><div class="blk-tile" id="bM1">0</div><div class="blk-tile" id="bM2">3</div></div>
-          <span>دقائق</span>
+          <div class="blk-digits">
+            <div class="flip-card" id="fcM1" data-val="0"><div class="fc-half fc-top"><span>0</span></div><div class="fc-half fc-bottom"><span>0</span></div><div class="fc-half fc-flap-top"><span>0</span></div><div class="fc-half fc-flap-bottom"><span>0</span></div></div>
+            <div class="flip-card" id="fcM2" data-val="3"><div class="fc-half fc-top"><span>3</span></div><div class="fc-half fc-bottom"><span>3</span></div><div class="fc-half fc-flap-top"><span>3</span></div><div class="fc-half fc-flap-bottom"><span>3</span></div></div>
+          </div>
+          <span class="blk-lbl">دقائق</span>
         </div>
         <div class="dig-colon" id="blkColon">:</div>
         <div class="blk-pair">
-          <div class="blk-digits"><div class="blk-tile" id="bS1">0</div><div class="blk-tile" id="bS2">0</div></div>
-          <span>ثواني</span>
+          <div class="blk-digits">
+            <div class="flip-card" id="fcS1" data-val="0"><div class="fc-half fc-top"><span>0</span></div><div class="fc-half fc-bottom"><span>0</span></div><div class="fc-half fc-flap-top"><span>0</span></div><div class="fc-half fc-flap-bottom"><span>0</span></div></div>
+            <div class="flip-card" id="fcS2" data-val="0"><div class="fc-half fc-top"><span>0</span></div><div class="fc-half fc-bottom"><span>0</span></div><div class="fc-half fc-flap-top"><span>0</span></div><div class="fc-half fc-flap-bottom"><span>0</span></div></div>
+          </div>
+          <span class="blk-lbl">ثواني</span>
         </div>
       </div>
       <div class="clock-sub">
@@ -671,14 +731,16 @@
       </form>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">نظام الصوت والموسيقى (20 د = بناء 🏗️ • 3 د = سوق وتبديل 🏪)</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold-hi);margin-bottom:7px">أصوات وموسيقى حقيقية مفتوحة المصدر (20 د = بناء 🏗️ • 3 د = سوق 🏪)</div>
         <div class="audio-modes" id="audioModes">
-          <button type="button" class="amode-btn" data-amode="adrenaline">🔥 أدرينالين</button>
-          <button type="button" class="amode-btn" data-amode="construction">🏗️ صوت بناء</button>
-          <button type="button" class="amode-btn active" data-amode="market">🏪 سوق وتبديل</button>
-          <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة</button>
+          <button type="button" class="amode-btn" data-amode="adrenaline">🔥 موسيقى أدرينالين</button>
+          <button type="button" class="amode-btn" data-amode="construction">🏗️ موقع بناء حقيقي</button>
+          <button type="button" class="amode-btn active" data-amode="market">🏪 دوشة سوق حقيقية</button>
+          <button type="button" class="amode-btn" data-amode="ticks">⏱ دقات ساعة فقط</button>
           <button type="button" class="amode-btn" data-amode="mute">🔇 صامت</button>
+          <button type="button" class="amode-btn" id="customAudioBtn" title="تشغيل ملف صوتي MP3/WAV من جهازك">📂 ملف من جهازك</button>
         </div>
+        <input type="file" id="customAudioInput" accept="audio/*" class="hidden">
       </div>
 
       <div class="vol-row">
@@ -696,6 +758,9 @@
     <kbd>R</kbd> إعادة •
     <kbd>M</kbd> كتم الصوت •
     <kbd>↑</kbd>/<kbd>↓</kbd> زيادة أو تقليل دقيقة
+    <div style="margin-top:4px;font-size:11px;opacity:.65">
+      الأصوات الحقيقية مفتوحة المصدر (Wikimedia Commons): Countdown by Alexander Nakarada (CC BY) • Construction Site (Public Domain) • Ballarò Market Crowd (CC BY-SA)
+    </div>
   </div>
 </div>
 
@@ -734,13 +799,72 @@ var masterVol = 0.82;
 var rafId = null;
 var idleTimer = null;
 
-/* ================= Adrenaline Web Audio Engine ================= */
+/* ================= Real Open-Source Audio Engine + Final-10s Chimes ================= */
+var AUDIO_URLS = {
+  adrenaline:   './audio/adrenaline.mp3',
+  construction: './audio/construction.mp3',
+  market:       './audio/market.mp3',
+  custom:       ''
+};
+var trackPlayers = {};
+var currentTrackKey = null;
+var customTrackName = '';
+
+function getPlayer(key){
+  if (!AUDIO_URLS[key]) return null;
+  if (!trackPlayers[key]){
+    var el = new Audio(AUDIO_URLS[key]);
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = masterVol;
+    trackPlayers[key] = el;
+  }
+  return trackPlayers[key];
+}
+
+function stopAllTracks(){
+  Object.keys(trackPlayers).forEach(function(k){
+    try { trackPlayers[k].pause(); } catch(e){}
+  });
+  currentTrackKey = null;
+}
+
+function syncRealAudioPlayback(){
+  if (!running || finished || audioMode === 'mute' || audioMode === 'ticks'){
+    stopAllTracks();
+    return;
+  }
+  var targetKey = audioMode;
+  if (!AUDIO_URLS[targetKey]){
+    stopAllTracks();
+    return;
+  }
+  Object.keys(trackPlayers).forEach(function(k){
+    if (k !== targetKey){
+      try { trackPlayers[k].pause(); trackPlayers[k].currentTime = 0; } catch(e){}
+    }
+  });
+  var pl = getPlayer(targetKey);
+  if (!pl) return;
+  currentTrackKey = targetKey;
+  var lvl = getIntensity();
+  // Subtle natural energy boost in final 30s / 10s
+  var volBoost = lvl >= 3 ? Math.min(1, masterVol * 1.12) : masterVol;
+  pl.volume = Math.max(0, Math.min(1, volBoost));
+  if (targetKey === 'adrenaline'){
+    pl.playbackRate = lvl === 4 ? 1.12 : (lvl === 3 ? 1.06 : 1.0);
+  } else {
+    pl.playbackRate = 1.0;
+  }
+  if (pl.paused){
+    pl.play().catch(function(){});
+  }
+}
+
+// Lightweight Web Audio ONLY for crisp clock ticks, final 10-second chimes, and 00:00 finish gong!
 var audioCtx = null;
 var masterGain = null;
 var compNode = null;
-var noiseBuffer = null;
-var musicStepTimer = null;
-var musicStep = 0;
 
 function ensureAudio(){
   if (!audioCtx){
@@ -751,19 +875,10 @@ function ensureAudio(){
     compNode.threshold.value = -14;
     compNode.knee.value = 18;
     compNode.ratio.value = 6;
-    compNode.attack.value = 0.005;
-    compNode.release.value = 0.16;
-
     masterGain = audioCtx.createGain();
     masterGain.gain.value = (audioMode === 'mute') ? 0 : masterVol;
     compNode.connect(masterGain);
     masterGain.connect(audioCtx.destination);
-
-    // Build reusable short white-noise buffer for crisp percussion & hi-hats
-    var bufLen = Math.floor(audioCtx.sampleRate * 0.25);
-    noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-    var ch = noiseBuffer.getChannelData(0);
-    for (var i=0; i<bufLen; i++) ch[i] = Math.random() * 2 - 1;
   }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
   updateMasterVolume();
@@ -775,6 +890,9 @@ function updateMasterVolume(){
     var target = (audioMode === 'mute') ? 0 : masterVol;
     masterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.025);
   }
+  Object.keys(trackPlayers).forEach(function(k){
+    try { trackPlayers[k].volume = (audioMode === 'mute') ? 0 : masterVol; } catch(e){}
+  });
 }
 
 // Intensity 1..4 based on urgency
@@ -800,25 +918,10 @@ function playKick(time, gainAmt, punchFreq){
   osc.type = 'sine';
   osc.frequency.setValueAtTime(punchFreq || 135, time);
   osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
-  g.gain.setValueAtTime(gainAmt || 0.55, time);
+  g.gain.setValueAtTime(gainAmt || 0.5, time);
   g.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
   osc.connect(g); g.connect(compNode);
   osc.start(time); osc.stop(time + 0.24);
-}
-
-function playHiHat(time, gainAmt, openDur){
-  var ctx = audioCtx; if (!ctx || !noiseBuffer) return;
-  var src = ctx.createBufferSource();
-  src.buffer = noiseBuffer;
-  var hp = ctx.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.setValueAtTime(6800, time);
-  var g = ctx.createGain();
-  var dur = openDur || 0.045;
-  g.gain.setValueAtTime(gainAmt || 0.12, time);
-  g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-  src.connect(hp); hp.connect(g); g.connect(compNode);
-  src.start(time); src.stop(time + dur + 0.01);
 }
 
 function playClockTick(time, high, intensity){
@@ -826,95 +929,60 @@ function playClockTick(time, high, intensity){
   var osc = ctx.createOscillator();
   var g = ctx.createGain();
   osc.type = 'triangle';
-  var baseF = high ? (1500 + intensity * 180) : (980 + intensity * 90);
+  var baseF = high ? (1500 + intensity * 160) : (980 + intensity * 80);
   osc.frequency.setValueAtTime(baseF, time);
   osc.frequency.exponentialRampToValueAtTime(baseF * 0.45, time + 0.04);
-  var amp = 0.14 + intensity * 0.045;
+  var amp = 0.14 + intensity * 0.04;
   g.gain.setValueAtTime(amp, time);
   g.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
   osc.connect(g); g.connect(compNode);
   osc.start(time); osc.stop(time + 0.06);
 }
 
-function playSynthNote(time, freq, dur, gainAmt, wave, filterFreq){
-  var ctx = audioCtx; if (!ctx) return;
-  var osc = ctx.createOscillator();
-  var flt = ctx.createBiquadFilter();
-  var g = ctx.createGain();
-  osc.type = wave || 'sawtooth';
-  osc.frequency.setValueAtTime(freq, time);
-  flt.type = 'lowpass';
-  flt.frequency.setValueAtTime(filterFreq || 900, time);
-  flt.frequency.exponentialRampToValueAtTime(Math.max(220, (filterFreq || 900) * 0.32), time + dur);
-  flt.Q.value = 3.2;
-
-  g.gain.setValueAtTime(0.001, time);
-  g.gain.linearRampToValueAtTime(gainAmt || 0.14, time + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-  osc.connect(flt); flt.connect(g); g.connect(compNode);
-  osc.start(time); osc.stop(time + dur + 0.02);
-}
-
-// Dramatic escalating climax hit for Final 10 Seconds (10..1)
+// Crisp ascending countdown alert for Final 10 Seconds (10..1)
 function playClimaxSecondHit(secLeft){
   if (audioMode === 'mute') return;
   var ctx = ensureAudio(); if (!ctx) return;
   var t = ctx.currentTime + 0.005;
-  // Semitone climb as secLeft drops 10 -> 1
   var stepUp = Math.max(0, 10 - secLeft);
-  var pitch = 293.66 * Math.pow(2, stepUp / 12); // D4 climbing up!
-  // Punchy sub boom
-  playKick(t, 0.72, 165 + stepUp * 6);
-  // Crisp high countdown chime
+  var pitch = 392.00 * Math.pow(2, stepUp / 12);
+  playKick(t, 0.52, 150 + stepUp * 5);
   var osc = ctx.createOscillator();
-  var osc2 = ctx.createOscillator();
   var g = ctx.createGain();
   osc.type = 'triangle';
-  osc2.type = 'sine';
   osc.frequency.setValueAtTime(pitch * 2, t);
-  osc2.frequency.setValueAtTime(pitch * 3, t);
-  g.gain.setValueAtTime(0.32, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-  osc.connect(g); osc2.connect(g); g.connect(compNode);
-  osc.start(t); osc2.start(t);
-  osc.stop(t + 0.4); osc2.stop(t + 0.4);
-
-  // Rapid adrenaline double-tick echo
-  playClockTick(t + 0.25, false, 4);
-  playClockTick(t + 0.50, true, 4);
-  playClockTick(t + 0.75, false, 4);
+  g.gain.setValueAtTime(0.26, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+  osc.connect(g); g.connect(compNode);
+  osc.start(t); osc.stop(t + 0.35);
 }
 
-// Grand Finale Fanfare + Golden Gong at 00:00!
+// Grand Finale Bell & Fanfare at 00:00!
 function playFinaleFanfare(){
   if (audioMode === 'mute') return;
   var ctx = ensureAudio(); if (!ctx) return;
   var t = ctx.currentTime + 0.01;
-  // Big cinematic impact boom
-  playKick(t, 0.9, 180);
-  // Triumphant D-major brass/chime chord (D4, F#4, A4, D5, A5)
-  var notes = [293.66, 369.99, 440.00, 587.33, 880.00];
-  notes.forEach(function(freq, idx){
+  playKick(t, 0.85, 175);
+  [293.66, 369.99, 440.00, 587.33, 880.00].forEach(function(freq, idx){
     var osc = ctx.createOscillator();
     var flt = ctx.createBiquadFilter();
     var g = ctx.createGain();
     osc.type = idx < 3 ? 'sawtooth' : 'triangle';
     osc.frequency.setValueAtTime(freq, t);
     flt.type = 'lowpass';
-    flt.frequency.setValueAtTime(2800, t);
-    flt.frequency.exponentialRampToValueAtTime(750, t + 2.1);
+    flt.frequency.setValueAtTime(2600, t);
+    flt.frequency.exponentialRampToValueAtTime(750, t + 2.0);
     g.gain.setValueAtTime(0.001, t);
-    g.gain.linearRampToValueAtTime(idx < 3 ? 0.16 : 0.22, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + 2.4);
+    g.gain.linearRampToValueAtTime(idx < 3 ? 0.15 : 0.22, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 2.3);
     osc.connect(flt); flt.connect(g); g.connect(compNode);
-    osc.start(t); osc.stop(t + 2.45);
+    osc.start(t); osc.stop(t + 2.35);
   });
-  // Crisp double-bell finish ping
   [0.0, 0.28].forEach(function(offset){
     var bell = ctx.createOscillator();
     var bg = ctx.createGain();
     bell.type = 'sine';
-    bell.frequency.setValueAtTime(1174.66, t + offset); // D6
+    bell.frequency.setValueAtTime(1174.66, t + offset);
     bg.gain.setValueAtTime(0.28, t + offset);
     bg.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.9);
     bell.connect(bg); bg.connect(compNode);
@@ -922,245 +990,12 @@ function playFinaleFanfare(){
   });
 }
 
-// ===== Construction Workshop Sound Effects (for 20m Under Construction!) =====
-function playHammerHit(time, metallic, gainAmt){
-  var ctx = audioCtx; if (!ctx) return;
-  // Wood thud body
-  var body = ctx.createOscillator();
-  var bg = ctx.createGain();
-  body.type = 'triangle';
-  body.frequency.setValueAtTime(metallic ? 240 : 175, time);
-  body.frequency.exponentialRampToValueAtTime(52, time + 0.085);
-  bg.gain.setValueAtTime(gainAmt || 0.45, time);
-  bg.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
-  body.connect(bg); bg.connect(compNode);
-  body.start(time); body.stop(time + 0.12);
-
-  // Crisp metallic nail/steel ring
-  if (metallic){
-    [1860, 2790, 3920].forEach(function(f, idx){
-      var ring = ctx.createOscillator();
-      var rg = ctx.createGain();
-      ring.type = 'sine';
-      ring.frequency.setValueAtTime(f + (Math.random() * 45 - 22), time);
-      rg.gain.setValueAtTime((gainAmt || 0.45) * (0.24 / (idx + 1)), time);
-      rg.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
-      ring.connect(rg); rg.connect(compNode);
-      ring.start(time); ring.stop(time + 0.18);
-    });
-  }
-  // Short impact noise transient
-  if (noiseBuffer){
-    var ns = ctx.createBufferSource();
-    ns.buffer = noiseBuffer;
-    var bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(metallic ? 3200 : 1400, time);
-    bp.Q.value = 1.6;
-    var ng = ctx.createGain();
-    ng.gain.setValueAtTime((gainAmt || 0.45) * 0.42, time);
-    ng.gain.exponentialRampToValueAtTime(0.001, time + 0.038);
-    ns.connect(bp); bp.connect(ng); ng.connect(compNode);
-    ns.start(time); ns.stop(time + 0.045);
-  }
-}
-
-function playPowerDrill(time, dur, intensity){
-  var ctx = audioCtx; if (!ctx) return;
-  var d = dur || 0.34;
-  // Whirring motor sawtooth sweeping pitch up & down
-  var osc = ctx.createOscillator();
-  var lfo = ctx.createOscillator();
-  var lfoG = ctx.createGain();
-  var bp = ctx.createBiquadFilter();
-  var g = ctx.createGain();
-  osc.type = 'sawtooth';
-  var startF = 165 + intensity * 22;
-  osc.frequency.setValueAtTime(startF, time);
-  osc.frequency.linearRampToValueAtTime(startF * 1.95, time + d * 0.55);
-  osc.frequency.linearRampToValueAtTime(startF * 1.15, time + d);
-
-  // Subtle mechanical chatter modulation
-  lfo.type = 'square';
-  lfo.frequency.setValueAtTime(28 + intensity * 4, time);
-  lfoG.gain.value = 26;
-  lfo.connect(lfoG); lfoG.connect(osc.frequency);
-
-  bp.type = 'bandpass';
-  bp.frequency.setValueAtTime(1150 + intensity * 220, time);
-  bp.Q.value = 2.4;
-
-  g.gain.setValueAtTime(0.001, time);
-  g.gain.linearRampToValueAtTime(0.14 + intensity * 0.02, time + 0.035);
-  g.gain.setValueAtTime(0.14 + intensity * 0.02, time + d - 0.05);
-  g.gain.exponentialRampToValueAtTime(0.001, time + d);
-
-  osc.connect(bp); bp.connect(g); g.connect(compNode);
-  osc.start(time); lfo.start(time);
-  osc.stop(time + d + 0.02); lfo.stop(time + d + 0.02);
-}
-
-// ===== Bustling Market & Trading Floor Soundscape (for 3m Market & Trading Round!) =====
-function playCoinClink(time, gainAmt){
-  var ctx = audioCtx; if (!ctx) return;
-  [3135, 4186, 5274].forEach(function(f, idx){
-    var osc = ctx.createOscillator();
-    var g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(f + (Math.random() * 120 - 60), time);
-    g.gain.setValueAtTime((gainAmt || 0.14) / (idx + 1), time);
-    g.gain.exponentialRampToValueAtTime(0.0008, time + 0.14 + idx * 0.04);
-    osc.connect(g); g.connect(compNode);
-    osc.start(time); osc.stop(time + 0.24);
-  });
-}
-
-function playRegisterBell(time, gainAmt){
-  var ctx = audioCtx; if (!ctx) return;
-  // Classic trading / cash register "ka-ching!" chime
-  playCoinClink(time, 0.16);
-  [1567.98, 2349.32].forEach(function(f, idx){
-    var osc = ctx.createOscillator();
-    var g = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(f, time + 0.05);
-    g.gain.setValueAtTime((gainAmt || 0.18) / (idx + 1), time + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0008, time + 0.42);
-    osc.connect(g); g.connect(compNode);
-    osc.start(time + 0.05); osc.stop(time + 0.45);
-  });
-}
-
-function playCrowdChatterBurst(time, dur, intensity){
-  var ctx = audioCtx; if (!ctx || !noiseBuffer) return;
-  var d = dur || 0.22;
-  // Simulated lively market / trading-floor vocal murmur via dual formant bandpass filters
-  [650 + Math.random() * 320, 1450 + Math.random() * 480].forEach(function(formantF, idx){
-    var src = ctx.createBufferSource();
-    src.buffer = noiseBuffer;
-    src.loop = true;
-    var bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(formantF, time);
-    bp.frequency.linearRampToValueAtTime(formantF * (0.85 + Math.random() * 0.3), time + d);
-    bp.Q.value = 3.6;
-    var g = ctx.createGain();
-    var peak = (0.11 + intensity * 0.025) * (idx === 0 ? 1 : 0.72);
-    g.gain.setValueAtTime(0.001, time);
-    g.gain.linearRampToValueAtTime(peak, time + d * 0.35);
-    g.gain.exponentialRampToValueAtTime(0.001, time + d);
-    src.connect(bp); bp.connect(g); g.connect(compNode);
-    src.start(time); src.stop(time + d + 0.02);
-  });
-}
-
-function playMarketPluck(time, freq, gainAmt){
-  var ctx = audioCtx; if (!ctx) return;
-  var osc = ctx.createOscillator();
-  var flt = ctx.createBiquadFilter();
-  var g = ctx.createGain();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(freq, time);
-  flt.type = 'bandpass';
-  flt.frequency.setValueAtTime(freq * 2.4, time);
-  flt.Q.value = 2.0;
-  g.gain.setValueAtTime(0.001, time);
-  g.gain.linearRampToValueAtTime(gainAmt || 0.14, time + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
-  osc.connect(flt); flt.connect(g); g.connect(compNode);
-  osc.start(time); osc.stop(time + 0.19);
-}
-
-// D-minor cinematic arpeggio & basslines (Hans Zimmer / competitive energy!)
-var BASS_LINE   = [73.42, 73.42, 87.31, 73.42, 98.00, 73.42, 110.00, 98.00]; // D2, F2, G2, A2
-var ARP_L1      = [293.66, 0, 349.23, 0, 440.00, 0, 349.23, 0];
-var ARP_L2      = [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 440.00, 587.33];
-var ARP_L3      = [293.66, 440.00, 587.33, 523.25, 659.25, 587.33, 698.46, 880.00];
-
-// Fast lively bustling trading-floor / souq hustle riff!
-var MARKET_RIFF = [
-  329.63, 392.00, 440.00, 392.00, 493.88, 440.00, 392.00, 329.63,
-  392.00, 440.00, 523.25, 493.88, 587.33, 523.25, 440.00, 392.00
-];
-
-function scheduleMusicStep(){
-  if (!running || finished){ stopMusicLoop(); return; }
-  var intensity = getIntensity();
-  var bpm = intensity === 1 ? 108 : (intensity === 2 ? 122 : (intensity === 3 ? 136 : 150));
-  if (audioMode === 'market'){
-    bpm = intensity === 1 ? 124 : (intensity === 2 ? 136 : (intensity === 3 ? 148 : 162));
-  } else if (audioMode === 'construction'){
-    bpm = intensity === 1 ? 102 : (intensity === 2 ? 116 : (intensity === 3 ? 130 : 144));
-  }
-  var stepMs = Math.round((60000 / bpm) / 2); // 8th-note groove
-
-  if (audioCtx && audioMode !== 'mute' && audioMode !== 'ticks'){
-    var t = audioCtx.currentTime + 0.01;
-    var s = musicStep % 8;
-    var s16 = musicStep % 16;
-
-    if (audioMode === 'adrenaline'){
-      var bassFreq = BASS_LINE[s];
-      var bassGain = intensity === 1 ? 0.16 : (intensity === 2 ? 0.21 : 0.26);
-      var bassCut  = intensity === 1 ? 420  : (intensity === 2 ? 780  : (intensity === 3 ? 1250 : 1700));
-      playSynthNote(t, bassFreq, (stepMs/1000) * 0.92, bassGain, 'sawtooth', bassCut);
-
-      if (intensity === 1){
-        if (s === 0 || s === 4) playKick(t, 0.34, 115);
-      } else if (intensity === 2){
-        if (s === 0 || s === 3 || s === 4) playKick(t, 0.44, 130);
-      } else {
-        if (s === 0 || s === 1 || s === 4 || s === 5) playKick(t, 0.56, 150);
-      }
-      if (intensity >= 2 || s % 2 === 0){
-        playHiHat(t, intensity >= 3 ? 0.13 : 0.075, s % 2 === 1 ? 0.055 : 0.03);
-      }
-      var arpSet = intensity === 1 ? ARP_L1 : (intensity === 2 ? ARP_L2 : ARP_L3);
-      var arpF = arpSet[s];
-      if (arpF > 0){
-        var arpGain = intensity === 1 ? 0.065 : (intensity === 2 ? 0.095 : 0.125);
-        var arpCut  = intensity === 1 ? 1100  : (intensity === 2 ? 1900  : 3200);
-        playSynthNote(t, arpF, (stepMs/1000) * 0.85, arpGain, 'triangle', arpCut);
-      }
-    } else if (audioMode === 'construction'){
-      // Rhythmic Under Construction workshop groove: hammering + steel clinks + power drill bursts + industrial beat!
-      if (s === 0 || s === 4) playKick(t, 0.38 + intensity * 0.04, 120);
-      if (s === 0 || s === 2) playHammerHit(t, false, 0.42);
-      if (s === 5 || (intensity >= 2 && s === 6)) playHammerHit(t, true, 0.36 + intensity * 0.04);
-      if (intensity >= 3 && s === 3) playHammerHit(t, true, 0.44);
-      if (s16 === 6 || (intensity >= 3 && s16 === 14)){
-        playPowerDrill(t, (stepMs/1000) * 1.45, intensity);
-      }
-      if (s % 2 === 0){
-        playSynthNote(t, s < 4 ? 82.41 : 98.00, (stepMs/1000) * 0.85, 0.12 + intensity * 0.02, 'sawtooth', 520 + intensity * 180);
-      }
-      playHiHat(t, s % 2 === 1 ? 0.09 : 0.045, 0.032);
-    } else if (audioMode === 'market'){
-      // Lively bustling market & trading-floor chaos: crowd chatter + coin clinks + cash register + fast hustle beat!
-      playCrowdChatterBurst(t, (stepMs/1000) * 1.35, intensity);
-      // Fast upbeat market hustle groove
-      if (s === 0 || s === 3 || s === 4) playKick(t, 0.36 + intensity * 0.04, 130);
-      playHiHat(t, s % 2 === 1 ? 0.11 : 0.06, 0.04);
-      // Energetic plucked bazaar/trading riff
-      playMarketPluck(t, MARKET_RIFF[s16], 0.13 + intensity * 0.02);
-      // Coin clinks & occasional cash-register "ka-ching" on trades!
-      if (s === 2 || s === 6) playCoinClink(t, 0.12 + intensity * 0.02);
-      if (s16 === 0 || (intensity >= 2 && s16 === 8)) playRegisterBell(t, 0.16);
-    }
-    musicStep++;
-  }
-
-  musicStepTimer = setTimeout(scheduleMusicStep, stepMs);
-}
-
 function startMusicLoop(){
-  stopMusicLoop();
-  if (!running || finished) return;
   ensureAudio();
-  scheduleMusicStep();
+  syncRealAudioPlayback();
 }
 function stopMusicLoop(){
-  if (musicStepTimer){ clearTimeout(musicStepTimer); musicStepTimer = null; }
+  stopAllTracks();
 }
 
 /* ================= Formatting & Rendering ================= */
@@ -1219,6 +1054,42 @@ document.querySelectorAll('[data-dstyle]').forEach(function(btn){
   btn.addEventListener('click', function(){ setDisplayStyle(btn.getAttribute('data-dstyle')); });
 });
 
+var flipTimers = {};
+function updateFlipCard(id, newChar, animate){
+  var card = $(id);
+  if (!card) return;
+  var oldChar = card.getAttribute('data-val');
+  if (oldChar === newChar) return;
+  card.setAttribute('data-val', newChar);
+  var topEl = card.querySelector('.fc-top span');
+  var botEl = card.querySelector('.fc-bottom span');
+  var fTop  = card.querySelector('.fc-flap-top span');
+  var fBot  = card.querySelector('.fc-flap-bottom span');
+  if (flipTimers[id]){ clearTimeout(flipTimers[id]); flipTimers[id] = null; }
+
+  if (!animate || displayStyle !== 'blocks'){
+    card.classList.remove('flipping');
+    topEl.textContent = newChar;
+    botEl.textContent = newChar;
+    fTop.textContent  = newChar;
+    fBot.textContent  = newChar;
+    return;
+  }
+  // Real 3D split-flap leaf fold: old top folds down revealing new top, then new bottom unfolds!
+  topEl.textContent = newChar;
+  botEl.textContent = oldChar;
+  fTop.textContent  = oldChar;
+  fBot.textContent  = newChar;
+  card.classList.remove('flipping');
+  void card.offsetWidth;
+  card.classList.add('flipping');
+  flipTimers[id] = setTimeout(function(){
+    botEl.textContent = newChar;
+    card.classList.remove('flipping');
+    flipTimers[id] = null;
+  }, 560);
+}
+
 function renderClock(){
   var currentMs = (mode === 'down') ? remainingMs : elapsedMs;
   var totalSec = Math.max(0, mode === 'down' ? Math.ceil(currentMs / 1000) : Math.floor(currentMs / 1000));
@@ -1244,9 +1115,12 @@ function renderClock(){
   $('blkHrPair').classList.toggle('hidden', !showHrs);
   $('blkHrColon').classList.toggle('hidden', !showHrs);
   var hStr = pad(hrs), mStr = pad(mins), sStr = pad(secs);
-  $('bH1').textContent = hStr[0]; $('bH2').textContent = hStr[1];
-  $('bM1').textContent = mStr[0]; $('bM2').textContent = mStr[1];
-  $('bS1').textContent = sStr[0]; $('bS2').textContent = sStr[1];
+  updateFlipCard('fcH1', hStr[0], running);
+  updateFlipCard('fcH2', hStr[1], running);
+  updateFlipCard('fcM1', mStr[0], running);
+  updateFlipCard('fcM2', mStr[1], running);
+  updateFlipCard('fcS1', sStr[0], running);
+  updateFlipCard('fcS2', sStr[1], running);
   $('blkColon').classList.toggle('dim', colonDim);
 
   var ratio = 1;
@@ -1260,9 +1134,10 @@ function renderClock(){
 
   var targetMin = Math.round(totalMs / 60000);
   var durTxt = (totalMs % 60000 === 0 && targetMin > 0) ? (targetMin + ' دقيقة') : fmtTime(totalMs);
-  var audioTag = audioMode === 'construction' ? ' • 🏗️ صوت بناء'
+  var audioTag = audioMode === 'construction' ? ' • 🏗️ موقع بناء'
     : (audioMode === 'market' ? ' • 🏪 سوق وتبديل'
-    : (audioMode === 'adrenaline' ? ' • 🔥 أدرينالين' : ''));
+    : (audioMode === 'adrenaline' ? ' • 🔥 موسيقى أدرينالين'
+    : (audioMode === 'custom' ? (' • 🎵 ' + (customTrackName || 'صوت مخصص')) : '')));
   var lblTxt = (mode === 'down' ? 'عدّ تنازلي • ' : 'عدّ تصاعدي • هدف ') + durTxt + audioTag;
   $('clockModeLabel').textContent = lblTxt;
   $('clockModeLabel2').textContent = lblTxt;
@@ -1300,11 +1175,12 @@ function tickFrame(nowPerf){
     var secNow = Math.ceil(remainingMs / 1000);
     if (secNow !== lastDisplayedSec){
       lastDisplayedSec = secNow;
+      syncRealAudioPlayback();
       if (secNow > 0){
         if (secNow <= 10){
           playClimaxSecondHit(secNow);
           triggerBeatVisual();
-        } else if (audioMode !== 'mute' && audioCtx){
+        } else if (audioMode === 'ticks' && audioCtx){
           var lvl = getIntensity();
           playClockTick(audioCtx.currentTime + 0.005, secNow % 2 === 0, lvl);
           if (lvl === 3){
@@ -1494,15 +1370,18 @@ function setAudioMode(m){
   document.querySelectorAll('[data-amode]').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-amode') === m);
   });
+  $('customAudioBtn').classList.toggle('active', m === 'custom');
   var muteTxt = {
     mute: '🔇 صامت',
     ticks: '⏱ دقات ساعة',
-    construction: '🏗️ صوت بناء',
-    market: '🏪 سوق وتبديل',
-    adrenaline: '🔥 صوت أدرينالين'
+    construction: '🏗️ موقع بناء',
+    market: '🏪 دوشة سوق',
+    adrenaline: '🔥 موسيقى أدرينالين',
+    custom: '🎵 صوت مخصص'
   };
   $('quickMuteBtn').textContent = muteTxt[m] || '🔊 الصوت شغال';
   updateMasterVolume();
+  syncRealAudioPlayback();
   renderClock();
 }
 document.querySelectorAll('[data-amode]').forEach(function(btn){
@@ -1510,6 +1389,27 @@ document.querySelectorAll('[data-amode]').forEach(function(btn){
     ensureAudio();
     setAudioMode(btn.getAttribute('data-amode'));
   });
+});
+
+$('customAudioBtn').addEventListener('click', function(){
+  $('customAudioInput').click();
+});
+$('customAudioInput').addEventListener('change', function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    if (AUDIO_URLS.custom) URL.revokeObjectURL(AUDIO_URLS.custom);
+  } catch(err){}
+  AUDIO_URLS.custom = URL.createObjectURL(file);
+  if (trackPlayers.custom){
+    try { trackPlayers.custom.pause(); } catch(err){}
+    delete trackPlayers.custom;
+  }
+  customTrackName = file.name.replace(/\.[^.]+$/, '').slice(0, 24);
+  $('customAudioBtn').textContent = '🎵 ' + customTrackName;
+  ensureAudio();
+  setAudioMode('custom');
 });
 
 var lastUnmutedMode = 'adrenaline';
