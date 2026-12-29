@@ -385,10 +385,10 @@
       </div>
 
       <div class="q-block" data-qblock="nps">
-        <span class="q-title">لو كان حضور الملتقى السنوي لشركة درعه اختيارياً، ما مدى حماسك ورغبتك في حضوره وتوصية زملائك بالاستفادة من تجربته؟ <span class="req">*</span></span>
-        <span class="q-desc">قيّم تجربتك الحقيقية من 0 (لا أرغب إطلاقاً) إلى 10 (متحمس جداً وأوصي بالتجربة بقوة)</span>
+        <span class="q-title">بناءً على تجربتك في هذا الملتقى، ما مدى ترشيحك لتنظيم فعاليات وملتقيات مشابهة لشركة درعه مستقبلاً؟ <span class="req">*</span></span>
+        <span class="q-desc">قيّم من 0 (لا أرشّح إطلاقاً) إلى 10 (أرشّح وبقوة تنظيم فعاليات مشابهة)</span>
         <div class="nps-grid ltr" id="npsGrid"></div>
-        <div class="scale-anchors ltr"><span>٠ — لا أرغب إطلاقاً</span><span>١٠ — متحمس جداً وأوصي بها</span></div>
+        <div class="scale-anchors ltr"><span>٠ — لا أرشّح إطلاقاً</span><span>١٠ — أرشّح وبقوة</span></div>
         <div class="cmt-bar">
           <button type="button" class="cmt-toggle" data-cmt-btn="nps">💬 إضافة تعليق على هذا البند</button>
           <span class="cmt-req-tag hidden" data-cmt-req="nps">⚠️ التعليق إلزامي عند اختيار 0 أو 1 أو 2</span>
@@ -456,8 +456,8 @@
       </div>
 
       <div class="q-block">
-        <span class="q-title">اليوم الثالث — حفل التكريم والفعاليات التفاعلية والـ Gamification <span class="req">*</span></span>
-        <span class="q-desc">أثر حفل التكريم، لعبة «تحت الإنشاء»، وفقرة الأسئلة التفاعلية في التحفيز وروح الفريق</span>
+        <span class="q-title">اليوم الثالث — حفل التكريم ولعبة Under Construction <span class="req">*</span></span>
+        <span class="q-desc">أثر حفل التكريم، ولعبة Under Construction، وفقرة الأسئلة التفاعلية في التحفيز وروح الفريق</span>
         <div class="likert-grid" data-rating="day3Events"></div>
       </div>
 
@@ -558,7 +558,8 @@ var TOPICS  = [
   'جلسة قطاع المبيعات وتوجه 2027',
   'جلسة إدارة الماركات وتجربة العميل',
   'جلسة التسويق وخطة التدريب 2027',
-  'حفل التكريم ولعبة Gamification',
+  'حفل التكريم',
+  'لعبة Under Construction',
   'التواصل وتبادل الخبرات بين الأقاليم'
 ];
 var LIKERT_LABELS = [
@@ -575,7 +576,7 @@ var RATING_NAMES = {
   scheduleTime:'تنظيم الجدول الزمني وإدارة الوقت',
   day1Training:'اليوم الأول — التدريب المكثف',
   day2Sessions:'اليوم الثاني — جلسات القيادة والمبيعات',
-  day3Events:'اليوم الثالث — حفل التكريم والفعاليات',
+  day3Events:'اليوم الثالث — حفل التكريم ولعبة Under Construction',
   workImpact:'الأثر العملي والقابلية للتطبيق (ROI)'
 };
 
@@ -846,7 +847,7 @@ $('surveyForm').addEventListener('submit', function(e){
   var missing = [];
   if (!state.region) missing.push('الإقليم');
   if (!state.role) missing.push('المسمى الوظيفي');
-  if (state.nps === null) missing.push('تقييم الحماس والتوصية (0–10)');
+  if (state.nps === null) missing.push('تقييم ترشيح فعاليات مستقبلية (0–10)');
   Object.keys(RATING_NAMES).forEach(function(k){
     if (state.ratings[k] === null) missing.push(RATING_NAMES[k]);
   });
@@ -863,7 +864,7 @@ $('surveyForm').addEventListener('submit', function(e){
   var lowMissingNames = [];
   if (state.nps !== null && state.nps <= 2 && !(state.comments.nps && state.comments.nps.trim())){
     lowMissingKey = 'nps';
-    lowMissingNames.push('تقييم الحماس والتوصية (NPS)');
+    lowMissingNames.push('ترشيح فعاليات مستقبلية (NPS)');
   }
   Object.keys(RATING_NAMES).forEach(function(k){
     var v = state.ratings[k];
@@ -922,7 +923,7 @@ $('surveyForm').addEventListener('submit', function(e){
     })
     .then(function(){
       $('doneSummary').innerHTML =
-        '<span class="done-chip">تقييم الحماس والتوصية: ' + payload.nps + ' / 10</span>' +
+        '<span class="done-chip">ترشيح فعاليات مستقبلية: ' + payload.nps + ' / 10</span>' +
         '<span class="done-chip">الرضا العام: ' + payload.overallCsat + ' / 5</span>' +
         '<span class="done-chip">' + esc(payload.region) + '</span>' +
         '<span class="done-chip">' + esc(payload.role) + '</span>';

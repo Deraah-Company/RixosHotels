@@ -597,9 +597,11 @@
       <button class="nav-tab active" type="button" id="tabBtnRooms">🏨 الغرف والموظفون</button>
       <button class="nav-tab" type="button" id="tabBtnQA">💬 عرض الـ Q&amp;A والـ QR <span class="tab-count" id="qaPendingTabCount">0</span></button>
       <button class="nav-tab" type="button" id="tabBtnSurvey">📊 نتائج الاستبيان والـ NPS <span class="tab-count" id="surveyTabCount">0</span></button>
+      <button class="nav-tab" type="button" id="tabBtnTimer">⏱ التايمر</button>
     </div>
     <div class="spacer"></div>
     <button class="btn gold small" type="button" id="topZoomQaBtn">⛶ تكبير الـ Q&amp;A</button>
+    <button class="btn gold small" type="button" id="topZoomTimerBtn" style="background:linear-gradient(135deg,#E4C47E,#C9A45C);color:#2A0618">⏱ تكبير التايمر</button>
     <span class="conn off" id="connBadge"><i></i><span>اتصال…</span></span>
     <button class="btn ghost small" id="logoutBtn" type="button">خروج</button>
   </header>
@@ -634,6 +636,16 @@
         <div style="display:flex;gap:6px">
           <button class="btn gold xs" type="button" id="quickShowSurveyQrBtn">📺 QR</button>
           <button class="btn ghost xs" type="button" id="copySurveyUrlBtn">📋 نسخ</button>
+        </div>
+      </div>
+      <div class="link-item">
+        <div class="l-info">
+          <b>رابط تايمر الملتقى (Timer — شاشة العرض والموسيقى)</b>
+          <code id="timerUrlCode">—</code>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn gold xs" type="button" id="quickOpenTimerBtn">⏱ فتح</button>
+          <button class="btn ghost xs" type="button" id="copyTimerUrlBtn">📋 نسخ</button>
         </div>
       </div>
     </section>
@@ -863,6 +875,23 @@
       <div id="surveyQualWrap"></div>
     </section>
   </div>
+
+  <!-- ===== TAB 4: CONFERENCE STAGE TIMER ===== -->
+  <div id="panelTimer" class="hidden">
+    <section class="d27-surface" style="padding:14px 16px;border-radius:24px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0 0 3px;font-size:19px;font-weight:900">تايمر الملتقى التفاعلي <span style="color:#E4C47E">(3 · 4 · 7 · 8 · 12 · 14 · 16 · 20 دقيقة)</span></h2>
+        <div style="font-size:13px;color:#FAD3E5">موسيقى أدرينالين تتصاعد مع اقتراب النهاية • عدّ تنازلي وتصاعدي • تعديل فوري للوقت • شاشة عرض كاملة للـ Projector</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn gold small" type="button" id="openTimerFullBtn">⛶ تكبير الشاشة الكاملة</button>
+        <a class="btn ghost small" id="openTimerTabLink" href="./timer.html" target="_blank" rel="noopener" style="text-decoration:none">↗ فتح في صفحة مستقلة</a>
+      </div>
+    </section>
+    <div style="border-radius:26px;overflow:hidden;border:1px solid rgba(201,164,92,.45);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#3A0620">
+      <iframe id="timerFrame" title="تايمر الملتقى التفاعلي — درعه 2027" allow="fullscreen; autoplay" allowfullscreen style="width:100%;height:860px;border:0;display:block;background:#3A0620"></iframe>
+    </div>
+  </div>
 </main>
 
 <!-- ============ PURE FULLSCREEN Q&A ZOOM MODE (Page 1 Deraah 2027 Theme) ============ -->
@@ -1035,14 +1064,16 @@ function getBaseUrls(){
   var empUrl    = 'https://deraah-company.github.io/RixosHotels/';
   var qaUrl     = 'https://deraah-company.github.io/RixosHotels/qa.html';
   var surveyUrl = 'https://deraah-company.github.io/RixosHotels/survey.html';
+  var timerUrl  = 'https://deraah-company.github.io/RixosHotels/timer.html';
   try {
     if (location.protocol === 'http:' || location.protocol === 'https:'){
       empUrl    = new URL('./index.html', location.href).href.replace(/index\.html$/, '');
       qaUrl     = new URL('./qa.html', location.href).href;
       surveyUrl = new URL('./survey.html', location.href).href;
+      timerUrl  = new URL('./timer.html', location.href).href;
     }
   } catch(e){}
-  return {empUrl:empUrl, qaUrl:qaUrl, surveyUrl:surveyUrl};
+  return {empUrl:empUrl, qaUrl:qaUrl, surveyUrl:surveyUrl, timerUrl:timerUrl};
 }
 
 function copyText(txt, label){
@@ -1123,6 +1154,8 @@ function initLinksAndQr(){
   $('empUrlCode').textContent = u.empUrl;
   $('qaUrlCode').textContent = u.qaUrl;
   $('surveyUrlCode').textContent = u.surveyUrl;
+  $('timerUrlCode').textContent = u.timerUrl;
+  $('openTimerTabLink').href = u.timerUrl;
   $('qrUrlText').textContent = u.qaUrl;
   $('surveyQrUrlText').textContent = u.surveyUrl;
   renderQrInto($('qrInlineBox'), u.qaUrl, 240, function(d){ qaQrDataUrl = d; });
@@ -1364,25 +1397,57 @@ setInterval(function(){
 setInterval(function(){ if (me) reconcile(); }, 20000);
 
 /* ================= Tabs & Navigation ================= */
+var timerLoaded = false;
+function ensureTimerFrame(){
+  if (!timerLoaded){
+    timerLoaded = true;
+    $('timerFrame').src = './timer.html?embed=1';
+  }
+}
+function launchTimerFullscreen(){
+  switchTab('timer');
+  var fr = $('timerFrame');
+  var sendStage = function(){
+    try { if (fr.contentWindow) fr.contentWindow.postMessage({type:'DERAAH_TIMER_STAGE'}, '*'); } catch(e){}
+  };
+  if (!timerLoaded){
+    fr.addEventListener('load', sendStage, {once:true});
+    ensureTimerFrame();
+  } else {
+    sendStage();
+  }
+  try {
+    if (fr.requestFullscreen) fr.requestFullscreen().catch(function(){});
+  } catch(e){}
+}
+
 function switchTab(tab){
   activeTab = tab;
   $('panelRooms').classList.toggle('hidden', tab !== 'rooms');
   $('panelQA').classList.toggle('hidden', tab !== 'qa');
   $('panelSurvey').classList.toggle('hidden', tab !== 'survey');
+  $('panelTimer').classList.toggle('hidden', tab !== 'timer');
   $('tabBtnRooms').classList.toggle('active', tab === 'rooms');
   $('tabBtnQA').classList.toggle('active', tab === 'qa');
   $('tabBtnSurvey').classList.toggle('active', tab === 'survey');
+  $('tabBtnTimer').classList.toggle('active', tab === 'timer');
   if (tab === 'survey') renderSurveyDashboard();
+  if (tab === 'timer') ensureTimerFrame();
 }
 $('tabBtnRooms').addEventListener('click', function(){ switchTab('rooms'); });
 $('tabBtnQA').addEventListener('click', function(){ switchTab('qa'); });
 $('tabBtnSurvey').addEventListener('click', function(){ switchTab('survey'); });
+$('tabBtnTimer').addEventListener('click', function(){ switchTab('timer'); });
+$('quickOpenTimerBtn').addEventListener('click', function(){ switchTab('timer'); });
+$('topZoomTimerBtn').addEventListener('click', launchTimerFullscreen);
+$('openTimerFullBtn').addEventListener('click', launchTimerFullscreen);
 
 $('copyEmpUrlBtn').addEventListener('click', function(){ copyText(getBaseUrls().empUrl, 'رابط الموظفين'); });
 $('copyQaUrlBtn').addEventListener('click', function(){ copyText(getBaseUrls().qaUrl, 'رابط الأسئلة'); });
 $('copyQaUrlBtn2').addEventListener('click', function(){ copyText(getBaseUrls().qaUrl, 'رابط الأسئلة'); });
 $('copySurveyUrlBtn').addEventListener('click', function(){ copyText(getBaseUrls().surveyUrl, 'رابط الاستبيان'); });
 $('copySurveyUrlBtn2').addEventListener('click', function(){ copyText(getBaseUrls().surveyUrl, 'رابط الاستبيان'); });
+$('copyTimerUrlBtn').addEventListener('click', function(){ copyText(getBaseUrls().timerUrl, 'رابط التايمر'); });
 
 /* ================= QR Fullscreen & Download ================= */
 function openQrFull(kind){
@@ -2563,18 +2628,18 @@ var SURVEY_DIMS = [
   {key:'scheduleTime',     label:'الجدول الزمني وإدارة الوقت',            group:'ops'},
   {key:'day1Training',     label:'اليوم ١ — التدريب المكثف (د. إيهاب)',   group:'content'},
   {key:'day2Sessions',     label:'اليوم ٢ — القيادة والمبيعات والماركات', group:'content'},
-  {key:'day3Events',       label:'اليوم ٣ — التكريم والـ Gamification',   group:'content'},
+  {key:'day3Events',       label:'اليوم ٣ — حفل التكريم ولعبة Under Construction', group:'content'},
   {key:'workImpact',       label:'الأثر العملي وقابلية التطبيق (ROI)',    group:'impact'}
 ];
 var SURVEY_COMMENT_LABELS = {
-  nps:              'الحماس والتوصية (NPS)',
+  nps:              'ترشيح فعاليات مستقبلية (NPS)',
   overallCsat:      'الرضا العام عن الملتقى (CSAT)',
   logisticsCheckin: 'الاستقبال والتسكين وإجراءات الغرف',
   venueHospitality: 'منتجع ريكسوس والقاعة والضيافة',
   scheduleTime:     'الجدول الزمني وإدارة الوقت',
   day1Training:     'اليوم ١ — التدريب المكثف (د. إيهاب)',
   day2Sessions:     'اليوم ٢ — القيادة والمبيعات والماركات',
-  day3Events:       'اليوم ٣ — التكريم والـ Gamification',
+  day3Events:       'اليوم ٣ — حفل التكريم ولعبة Under Construction',
   workImpact:       'الأثر العملي وقابلية التطبيق (ROI)'
 };
 var SURVEY_COMMENT_KEYS = ['nps','overallCsat','logisticsCheckin','venueHospitality','scheduleTime','day1Training','day2Sessions','day3Events','workImpact'];
@@ -2664,7 +2729,7 @@ function renderSurveyDashboard(){
   var npsStr = total ? (nps.score > 0 ? ('+' + nps.score) : String(nps.score)) : '—';
 
   $('surveyKpiGrid').innerHTML =
-    '<div class="sv-kpi kpi-nps"><b style="color:' + npsColor + '">' + npsStr + '</b><small>' + nps.label + '</small><span>مؤشر الحماس والتوصية (NPS)</span></div>' +
+    '<div class="sv-kpi kpi-nps"><b style="color:' + npsColor + '">' + npsStr + '</b><small>' + nps.label + '</small><span>ترشيح فعاليات مستقبلية (NPS)</span></div>' +
     '<div class="sv-kpi"><b style="color:#4ade80">' + (total ? csatPct + '%' : '—') + '</b><small>' + (total ? csatAvg.toFixed(2) + ' / 5' : '—') + '</small><span>الرضا العام (CSAT)</span></div>' +
     '<div class="sv-kpi"><b style="color:#E4C47E">' + (total ? roiPct + '%' : '—') + '</b><small>' + (total ? roiAvg.toFixed(2) + ' / 5' : '—') + '</small><span>الأثر العملي (ROI 2027)</span></div>' +
     '<div class="sv-kpi"><b style="color:#fff">' + total + '</b><small>' + (total ? 'استجابة مكتملة' : 'بانتظار الردود') + '</small><span>إجمالي المشاركات</span></div>';
@@ -2853,13 +2918,13 @@ $('exportSurveyBtn').addEventListener('click', function(){
   var npsTxt = nps.score >= 50 ? XL_C.greenTxt : (nps.score >= 20 ? XL_C.yellowTxt : XL_C.redTxt);
   r = xlKpiRow(ws1, r, [
     {label:'إجمالي المشاركات', value:surveys.length, sub:'استجابة مكتملة', bg:XL_C.roseTint, accent:XL_C.burgundy, valColor:XL_C.plum},
-    {label:'مؤشر الحماس والتوصية (NPS)', value:(nps.score>0?'+':'')+nps.score, sub:nps.label, bg:npsBg, accent:npsTxt, valColor:npsTxt},
+    {label:'ترشيح فعاليات مستقبلية (NPS)', value:(nps.score>0?'+':'')+nps.score, sub:nps.label, bg:npsBg, accent:npsTxt, valColor:npsTxt},
     {label:'الرضا العام (CSAT)', value:csatPct + '%', sub:csatAvg.toFixed(2) + ' من 5', bg:csatPct>=80?XL_C.greenBg:XL_C.goldSoft, accent:csatPct>=80?XL_C.greenTxt:XL_C.yellowTxt, valColor:csatPct>=80?XL_C.greenTxt:XL_C.yellowTxt},
     {label:'الأثر العملي (ROI 2027)', value:roiPct + '%', sub:roiAvg.toFixed(2) + ' من 5', bg:XL_C.goldSoft, accent:XL_C.gold, valColor:XL_C.plum},
     {label:'تعليقات البنود المسجلة', value:allItemCmts.length, sub:allItemCmts.filter(function(c){return c.isLow;}).length + ' توضيح لتقييم منخفض', bg:XL_C.blueBg, accent:XL_C.blueTxt, valColor:XL_C.blueTxt}
   ], 1);
 
-  r = xlSectionHeader(ws1, r, 'توزيع فئات مؤشر الحماس والتوصية (NPS Breakdown)', 5);
+  r = xlSectionHeader(ws1, r, 'توزيع فئات مؤشر ترشيح الفعاليات المستقبلية (NPS Breakdown)', 5);
   r = xlStyleTable(ws1, r, ['الفئة','النطاق','العدد','النسبة المئوية','المؤشر البصري'], [
     ['متحمسون ومروّجون (Promoters)', '9 – 10', nps.pro, nps.proPct + '%', xlBar(nps.proPct, 8)],
     ['محايدون (Passives)', '7 – 8', nps.pas, nps.pasPct + '%', xlBar(nps.pasPct, 8)],
