@@ -3231,6 +3231,25 @@ function normUmrahKey(s){
     .trim().toLowerCase();
 }
 
+function lookupPersonForUmrah(item){
+  var kName = normUmrahKey(item.name || '');
+  var eid = normEmpId(item.empId || '');
+  var em = normEmail(item.email || '');
+  var found = null;
+  if (em && people[em]) found = people[em];
+  if (!found){
+    var emails = Object.keys(people);
+    for (var i=0; i<emails.length; i++){
+      var p = people[emails[i]];
+      if (!p) continue;
+      if (eid && normEmpId(p.empId) === eid){ found = p; break; }
+      var pk = normUmrahKey(p.name || '');
+      if (pk && (pk === kName || (kName === normUmrahKey('هشام ياسين') && pk === 'hesham yassin'))){ found = p; break; }
+    }
+  }
+  return found || {};
+}
+
 function getCleanUmrahData(){
   // Keep latest submission per attendee (so re-submissions update their choice cleanly)
   var byKey = {};
@@ -3238,10 +3257,15 @@ function getCleanUmrahData(){
     var nm = String(item.name || '').trim();
     if (!nm) return;
     var k = item.attendeeKey ? normUmrahKey(item.attendeeKey) : normUmrahKey(nm);
+    var pMatch = lookupPersonForUmrah(item);
     byKey[k] = {
       id: item.id,
       allIds: (byKey[k] ? byKey[k].allIds : []).concat([item.id]),
       name: nm,
+      empId: String(item.empId || pMatch.empId || '').trim(),
+      title: String(item.title || pMatch.title || '').trim(),
+      region: String(item.region || pMatch.region || '').trim(),
+      email: String(item.email || pMatch.email || '').trim(),
       type: item.type === 'family' ? 'family' : 'solo',
       count: item.type === 'family' ? Math.max(2, Number(item.count) || 2) : 1,
       createdAt: item.createdAt || 0
@@ -3310,89 +3334,70 @@ $('exportUmrahBtn').addEventListener('click', function(){
   if (!window.ExcelJS){
     if (!window.XLSX){ toast('تعذر التصدير.','bad'); return; }
     var fbWb = XLSX.utils.book_new();
-    var soloAoa = [['م', 'الاسم', 'وقت التسجيل']].concat(
-      data.solo.map(function(x, i){ return [i+1, x.name, fmtDate(x.createdAt)]; })
+    var soloAoa = [['م', 'الرقم الوظيفي', 'الاسم', 'المسمى الوظيفي', 'الإقليم', 'البريد الإلكتروني', 'وقت التسجيل']].concat(
+      data.solo.map(function(x, i){ return [i+1, x.empId||'—', x.name, x.title||'—', x.region||'—', x.email||'—', fmtDate(x.createdAt)]; })
     );
-    var famAoa = [['م', 'الاسم', 'عدد الأفراد', 'وقت التسجيل']].concat(
-      data.family.map(function(x, i){ return [i+1, x.name, x.count, fmtDate(x.createdAt)]; })
+    var famAoa = [['م', 'الرقم الوظيفي', 'الاسم', 'المسمى الوظيفي', 'الإقليم', 'البريد الإلكتروني', 'عدد الأفراد', 'وقت التسجيل']].concat(
+      data.family.map(function(x, i){ return [i+1, x.empId||'—', x.name, x.title||'—', x.region||'—', x.email||'—', x.count, fmtDate(x.createdAt)]; })
     );
     XLSX.utils.book_append_sheet(fbWb, XLSX.utils.aoa_to_sheet(soloAoa), 'فردي');
     XLSX.utils.book_append_sheet(fbWb, XLSX.utils.aoa_to_sheet(famAoa), 'عوائل');
     XLSX.writeFile(fbWb, 'رغبات-العمرة-الخميس-7-يناير-2027.xlsx');
-    toast('تم تصدير ملف رغبات العمرة (شيتين: فردي وعوائل).','good');
+    toast('تم تصدير ملف رغبات العمرة الكامل (شيتين: فردي وعوائل).','good');
     return;
   }
 
   var wb = xlCreateBook();
 
-  // ===== SHEET 1: فردي =====
-  var ws1 = xlAddSheet(wb, 'فردي', [10, 46, 26], 5);
-  ws1.mergeCells(1, 1, 1, 3);
-  var b1 = ws1.getCell(1, 1);
-  b1.value = 'كشف رغبات العمرة — فردي (الخميس 7 يناير 2027)';
-  b1.font = {name:XL_FONT, size:15, bold:true, color:{argb:XL_C.white}};
-  b1.fill = xlFill(XL_C.plum);
-  b1.alignment = {horizontal:'right', vertical:'middle', indent:1};
-  ws1.getRow(1).height = 36;
-  ws1.mergeCells(2, 1, 2, 3);
-  var b2 = ws1.getCell(2, 1);
-  b2.value = 'الملتقى السنوي لشركة درعه 2027 • إجمالي الأفراد: ' + data.solo.length + '   •   تاريخ التقرير: ' + fmtDate(Date.now());
-  b2.font = {name:XL_FONT, size:10.5, bold:true, color:{argb:XL_C.gold}};
-  b2.fill = xlFill(XL_C.burgundy);
-  b2.alignment = {horizontal:'right', vertical:'middle', indent:1};
-  ws1.getRow(2).height = 24;
-  ws1.mergeCells(3, 1, 3, 3);
-  ws1.getCell(3, 1).fill = xlFill(XL_C.gold);
-  ws1.getRow(3).height = 5;
-  ws1.getRow(4).height = 10;
-  var r1 = 5;
-  r1 = xlStyleTable(ws1, r1, ['م', 'الاسم', 'وقت التسجيل'], data.solo.map(function(x, i){
-    return [i + 1, x.name, fmtDate(x.createdAt)];
+  // ===== SHEET 1: فردي (البيانات الكاملة) =====
+  var ws1 = xlAddSheet(wb, 'فردي', [8, 16, 36, 22, 22, 30, 22], 5);
+  var r1 = xlBanner(ws1, 'كشف رغبات العمرة — فردي (الخميس 7 يناير 2027)', 'الملتقى السنوي لشركة درعه 2027 • إجمالي الأفراد: ' + data.solo.length, 7);
+  r1 = xlStyleTable(ws1, r1, ['م', 'الرقم الوظيفي', 'الاسم', 'المسمى الوظيفي', 'الإقليم', 'البريد الإلكتروني', 'وقت التسجيل'], data.solo.map(function(x, i){
+    return [i + 1, x.empId || '—', x.name, x.title || '—', x.region || '—', x.email || '—', fmtDate(x.createdAt)];
   }), {
-    autoFilter: true, centerCols: {0:1, 2:1}, boldCols: {1:1},
+    autoFilter: true, centerCols: {0:1, 1:1, 6:1}, ltrCols: {5:1}, boldCols: {2:1},
     emptyText: 'لا توجد رغبات فردية مسجلة'
   });
   var tot1 = ws1.getRow(r1);
   tot1.height = 28;
   tot1.getCell(1).value = 'الإجمالي';
-  tot1.getCell(2).value = data.solo.length + ' معتمر (فردي)';
-  tot1.getCell(3).value = '';
-  for (var c1=1; c1<=3; c1++){
+  tot1.getCell(3).value = data.solo.length + ' معتمر (فردي)';
+  for (var c1=1; c1<=7; c1++){
     var cell1 = tot1.getCell(c1);
     cell1.font = {name:XL_FONT, size:11, bold:true, color:{argb:XL_C.plum}};
     cell1.fill = xlFill(XL_C.goldSoft);
-    cell1.alignment = {horizontal: c1===2 ? 'right' : 'center', vertical:'middle'};
+    cell1.alignment = {horizontal: c1===3 ? 'right' : 'center', vertical:'middle'};
     cell1.border = {top:{style:'medium', color:{argb:XL_C.gold}}, bottom:{style:'medium', color:{argb:XL_C.burgundy}}, left:{style:'thin', color:{argb:XL_C.border}}, right:{style:'thin', color:{argb:XL_C.border}}};
   }
 
-  // ===== SHEET 2: عوائل =====
-  var ws2 = xlAddSheet(wb, 'عوائل', [10, 42, 18, 24], 5);
-  var r2 = xlBanner(ws2, 'كشف رغبات العمرة — عوائل (الخميس 7 يناير 2027)', 'الملتقى السنوي لشركة درعه 2027 • عدد العوائل: ' + data.family.length + ' • إجمالي الأفراد: ' + data.familyPeople, 4);
-  r2 = xlStyleTable(ws2, r2, ['م', 'الاسم', 'عدد الأفراد', 'وقت التسجيل'], data.family.map(function(x, i){
-    return [i + 1, x.name, x.count, fmtDate(x.createdAt)];
+  // ===== SHEET 2: عوائل (البيانات الكاملة) =====
+  var ws2 = xlAddSheet(wb, 'عوائل', [8, 16, 36, 22, 22, 30, 15, 22], 5);
+  var r2 = xlBanner(ws2, 'كشف رغبات العمرة — عوائل (الخميس 7 يناير 2027)', 'الملتقى السنوي لشركة درعه 2027 • عدد العوائل: ' + data.family.length + ' • إجمالي الأفراد: ' + data.familyPeople, 8);
+  r2 = xlStyleTable(ws2, r2, ['م', 'الرقم الوظيفي', 'الاسم', 'المسمى الوظيفي', 'الإقليم', 'البريد الإلكتروني', 'عدد الأفراد', 'وقت التسجيل'], data.family.map(function(x, i){
+    return [i + 1, x.empId || '—', x.name, x.title || '—', x.region || '—', x.email || '—', x.count, fmtDate(x.createdAt)];
   }), {
-    autoFilter: true, centerCols: {0:1, 2:1, 3:1}, boldCols: {1:1, 2:1},
+    autoFilter: true, centerCols: {0:1, 1:1, 6:1, 7:1}, ltrCols: {5:1}, boldCols: {2:1, 6:1},
     emptyText: 'لا توجد رغبات عوائل مسجلة',
     styleCell: function(cell, v, rIdx, cIdx){
-      if (cIdx === 2) xlPaintBadge(cell, XL_C.goldSoft, XL_C.plum);
+      if (cIdx === 6) xlPaintBadge(cell, XL_C.goldSoft, XL_C.plum);
     }
   });
   var tot2 = ws2.getRow(r2);
   tot2.height = 28;
   tot2.getCell(1).value = 'الإجمالي';
-  tot2.getCell(2).value = data.family.length + ' عائلة';
-  tot2.getCell(3).value = data.familyPeople;
-  tot2.getCell(4).value = 'إجمالي الأفراد';
-  for (var c2=1; c2<=4; c2++){
+  tot2.getCell(3).value = data.family.length + ' عائلة';
+  tot2.getCell(7).value = data.familyPeople;
+  tot2.getCell(8).value = 'إجمالي الأفراد';
+  for (var c2=1; c2<=8; c2++){
     var cell2 = tot2.getCell(c2);
     cell2.font = {name:XL_FONT, size:11, bold:true, color:{argb:XL_C.plum}};
     cell2.fill = xlFill(XL_C.goldSoft);
-    cell2.alignment = {horizontal: c2===2 ? 'right' : 'center', vertical:'middle'};
+    cell2.alignment = {horizontal: c2===3 ? 'right' : 'center', vertical:'middle'};
     cell2.border = {top:{style:'medium', color:{argb:XL_C.gold}}, bottom:{style:'medium', color:{argb:XL_C.burgundy}}, left:{style:'thin', color:{argb:XL_C.border}}, right:{style:'thin', color:{argb:XL_C.border}}};
   }
 
   xlDownload(wb, 'رغبات-العمرة-الخميس-7-يناير-2027.xlsx').then(function(){
-    toast('تم تصدير ملف رغبات العمرة (فردي وعوائل) بنجاح.','good');
+    toast('تم تصدير ملف رغبات العمرة الكامل (فردي وعوائل) بنجاح.','good');
   }).catch(function(){ toast('تعذر التصدير.','bad'); });
 });
 

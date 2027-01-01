@@ -578,14 +578,15 @@ function isExcludedAttendee(name){
 }
 
 /* Verified Conference Roster (All attendees excluding Sheikh Abdullah, Sheikh Yousef & Dr. Ehab) */
-var BASE_ROSTER = [{"name": "أحمد رضا", "id": "51493"}, {"name": "إبراهيم مساعد", "id": "33418"}, {"name": "احمد أبو هشيمة عبدالستار عبداللطيف", "id": "31055"}, {"name": "احمد ابراهيم عبداللطيف ابو الحمد", "id": "33049"}, {"name": "احمد بكري محمد بكري", "id": "50968"}, {"name": "احمد رمضان حسن بدر", "id": "32893"}, {"name": "احمد سامي محمد عصر", "id": "42018"}, {"name": "احمد سعيد علي عبدالعزيز", "id": "42017"}, {"name": "احمد عاطف عبدالحليم جاب الله", "id": "47782"}, {"name": "احمد عبدالمالك عبدالحافظ محمد", "id": "45660"}, {"name": "احمد علم", "id": "30114"}, {"name": "احمد عمار", "id": "34485"}, {"name": "احمد محمد ابو الخير عبدالفتاح", "id": "33422"}, {"name": "احمد محمد علي محمد", "id": "33020"}, {"name": "احمد محمد محمد الجمل", "id": "33858"}, {"name": "احمد محمد مرسي عبدالعاطي", "id": "43970"}, {"name": "احمد يونس", "id": "30695"}, {"name": "اسعد محمد محمد عبدالسلام", "id": "53032"}, {"name": "اشرف رجب محمد عبداللطيف", "id": "34001"}, {"name": "انس محمد منصور حميد", "id": "32745"}, {"name": "اوبي بخاري", "id": "37447"}, {"name": "باسل الأعرج", "id": "31766"}, {"name": "بسام مسعود", "id": "48635"}, {"name": "جلال رجب عبدالعزيز عثمان", "id": "30466"}, {"name": "جمال عبداللطيف عبدالجواد عيسى", "id": "20679"}, {"name": "جمال علي محمد زايد", "id": "47466"}, {"name": "حاتم جمال", "id": "52087"}, {"name": "حازم عدلي فرج وشاحي", "id": "33384"}, {"name": "حسام البني", "id": "33130"}, {"name": "حسان إبراهيم الخرفان", "id": "53606"}, {"name": "حسين المفلحي", "id": "33733"}, {"name": "حمزة الشقاع", "aliases": ["حمزة الشفاع"]}, {"name": "خالد رجب سالم السعدني", "id": "47402"}, {"name": "خالد سالم عبدالله الصبحي", "id": "45041"}, {"name": "خالد مجدي السعيد الباسوسي", "id": "51221"}, {"name": "رائف ابو المعاطي محمد سليمان", "id": "31417"}, {"name": "رشدي محمد سعيد حسن", "id": "30279"}, {"name": "رضوان سيف الدين عبدالسلام شرف الدين", "id": "33536"}, {"name": "زياد محمد حسن أبو العنين", "id": "50889"}, {"name": "سعد محمد احمد حسين", "id": "33580"}, {"name": "سليمان حمدي", "id": "35677"}, {"name": "شريف محمد عبدالفتاح", "id": "33044"}, {"name": "ضياء إسماعيل أبو العطا القصبي", "id": "31927"}, {"name": "عادل السيد السحراوي", "id": "33790"}, {"name": "عبد الحكيم عدنان", "id": "31501"}, {"name": "عبدالرحمن العبلان", "id": "53505"}, {"name": "عبدالرحمن شهاب الحبابي", "id": "1234567"}, {"name": "عبدالرحمن ممدوح هاشم عبدالقادر", "id": "47854"}, {"name": "عبدالعزيز الشهيل", "id": "35691"}, {"name": "عبدالغني علي ثابت العتمي", "id": "31123"}, {"name": "عبداللطيف حاكم السليمان الحمادة", "id": "123456"}, {"name": "عبدالله القحطاني", "id": "48205"}, {"name": "علاء محمود محمد الزيني", "id": "50846"}, {"name": "علي احمد عيدروس علي", "id": "20457"}, {"name": "عماد عبدة قايد مصلح", "id": "21104"}, {"name": "عماد محمد شاكر حسين", "id": "20597"}, {"name": "عمرو ابوهشيمه حسن محمد", "id": "32720"}, {"name": "عمرو عاطف", "id": "52379"}, {"name": "فيصل احمد علي محمد", "id": "52380"}, {"name": "مبارك جمال جلال سليمان", "id": "33031"}, {"name": "محمد إبراهيم محمد الدبس", "id": "42015"}, {"name": "محمد احمد محمد عبدالرحيم", "id": "33585"}, {"name": "محمد السعيد محمد السيد", "id": "33541"}, {"name": "محمد الطوخي", "id": "30809"}, {"name": "محمد العريقي", "id": "31476"}, {"name": "محمد خلف محمد عمران", "id": "49077"}, {"name": "محمد رجب محمد عفيفي", "id": "40491"}, {"name": "محمد رمضان علي محمد", "id": "33463"}, {"name": "محمد طه عبدالله قيس", "id": "38125"}, {"name": "محمد عبد الوهاب", "id": "47441"}, {"name": "محمد عرفات", "id": "51492"}, {"name": "محمد عزت حنفي عبدالرحمن", "id": "43778"}, {"name": "محمد علي إبراهيم المعطاوي", "id": "52462"}, {"name": "محمد علي سعد احمد", "id": "47856"}, {"name": "محمد عويس"}, {"name": "محمد فهيم عطيه عبدالعاطي", "id": "50656"}, {"name": "محمد محمد إبراهيم عبدالسلام", "id": "53056"}, {"name": "محمد محمود السيد المليجي", "id": "40250"}, {"name": "محمود إبراهيم محمد سليمان", "id": "30446"}, {"name": "محمود احمد محمد جاد", "id": "47651"}, {"name": "محمود عباس حسن بلال", "id": "33864"}, {"name": "محمود عطوه إبراهيم الذكراوي", "id": "33873"}, {"name": "محمود محمد رياض علي", "id": "33901"}, {"name": "محمود هاشم محمد خطاب", "id": "32707"}, {"name": "مصطفى سليمان سليمان الصافوري", "id": "42025"}, {"name": "هاني محمد عادل إبراهيم", "id": "40499"}, {"name": "هشام جمال عبدالعليم السيد", "id": "47413"}, {"name": "هشام ياسين", "id": "52390", "aliases": ["hesham yassin"]}, {"name": "هلال صادق احمد عبدالله", "id": "31391"}, {"name": "وحيد حامد", "id": "33113"}, {"name": "وسيم يوسف نجمه", "id": "42392"}, {"name": "وضاح الفهد", "id": "20697"}];
+var BASE_ROSTER = [{"name": "أحمد رضا", "id": "51493", "title": "فريق التدريب", "region": "إدارة", "email": ""}, {"name": "إبراهيم مساعد", "id": "33418", "title": "مدير الإقليم", "region": "اقليم الحرمين", "email": "i.mosaed@deraah.com.sa"}, {"name": "احمد أبو هشيمة عبدالستار عبداللطيف", "id": "31055", "title": "مشرف", "region": "اقليم الجنوب", "email": "a.hashima@deraah.com.sa"}, {"name": "احمد ابراهيم عبداللطيف ابو الحمد", "id": "33049", "title": "مشرف", "region": "اقليم الشرقية", "email": "a.aboelhmed@deraah.com.sa"}, {"name": "احمد بكري محمد بكري", "id": "50968", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "a.bakry@deraah.com.sa"}, {"name": "احمد رمضان حسن بدر", "id": "32893", "title": "مشرف", "region": "اقليم الجنوب", "email": "a.badr@deraah.com.sa"}, {"name": "احمد سامي محمد عصر", "id": "42018", "title": "مشرف", "region": "اقليم جنوب الرياض", "email": "a.sami@deraah.com.sa"}, {"name": "احمد سعيد علي عبدالعزيز", "id": "42017", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "ah.saeed@deraah.com.sa"}, {"name": "احمد عاطف عبدالحليم جاب الله", "id": "47782", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "a.gaballah@deraah.com.sa"}, {"name": "احمد عبدالمالك عبدالحافظ محمد", "id": "45660", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "a.abdelmalek@deraah.com.sa"}, {"name": "احمد علم", "id": "30114", "title": "مشرف", "region": "اقليم الحرمين", "email": "a.alam@deraah.com.sa"}, {"name": "احمد عمار", "id": "34485", "title": "مدير الإقليم", "region": "اقليم المدينة والقصيم وحائل", "email": "a.ammar@deraah.com.sa"}, {"name": "احمد محمد ابو الخير عبدالفتاح", "id": "33422", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "a.aboelkher@deraah.com.sa"}, {"name": "احمد محمد علي محمد", "id": "33020", "title": "مشرف", "region": "اقليم الساحل", "email": "a.ali@deraah.com.sa"}, {"name": "احمد محمد محمد الجمل", "id": "33858", "title": "مشرف", "region": "اقليم الشرقية", "email": "a.algamal@deraah.com.sa"}, {"name": "احمد محمد مرسي عبدالعاطي", "id": "43970", "title": "مشرف", "region": "", "email": ""}, {"name": "احمد يونس", "id": "30695", "title": "الإدارة العامة", "region": "إدارة", "email": "ahmed.younis@deraah.com.sa"}, {"name": "اسعد محمد محمد عبدالسلام", "id": "53032", "title": "مشرف", "region": "", "email": ""}, {"name": "اشرف رجب محمد عبداللطيف", "id": "34001", "title": "مشرف", "region": "اقليم الجنوب", "email": "as.ragab@deraah.com.sa"}, {"name": "انس محمد منصور حميد", "id": "32745", "title": "مشرف", "region": "اقليم الجنوب", "email": "a.hamid@deraah.com.sa"}, {"name": "اوبي بخاري", "id": "37447", "title": "الإدارة العامة", "region": "إدارة", "email": "o.albukhari@deraah.com.sa"}, {"name": "باسل الأعرج", "id": "31766", "title": "نائب الرئيس التنفيذي", "region": "إدارة", "email": "b.alaraj@deraah.com.sa"}, {"name": "بسام مسعود", "id": "48635", "title": "فريق التدريب", "region": "إدارة", "email": ""}, {"name": "جلال رجب عبدالعزيز عثمان", "id": "30466", "title": "مشرف", "region": "اقليم الشرقية", "email": "j.ragab@deraah.com.sa"}, {"name": "جمال عبداللطيف عبدالجواد عيسى", "id": "20679", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "g.abdullatif@deraah.com.sa"}, {"name": "جمال علي محمد زايد", "id": "47466", "title": "مشرف", "region": "اقليم الساحل", "email": "g.zayed@deraah.com.sa"}, {"name": "حاتم جمال", "id": "52087", "title": "فريق التدريب", "region": "إدارة", "email": ""}, {"name": "حازم عدلي فرج وشاحي", "id": "33384", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "h.weshahi@deraah.com.sa"}, {"name": "حسام البني", "id": "33130", "title": "مدير الإقليم", "region": "إقليم الجنوب", "email": ""}, {"name": "حسان إبراهيم الخرفان", "id": "53606", "title": "مدير الإقليم", "region": "إقليم الرياض مولات", "email": "h.alkharfan@deraah.com.sa"}, {"name": "حسين المفلحي", "id": "33733", "title": "الإدارة العامة", "region": "إدارة", "email": "almuflehi@deraah.com.sa"}, {"name": "حمزة الشقاع", "id": "", "title": "مدير الإقليم", "region": "", "email": "", "aliases": ["حمزة الشفاع"]}, {"name": "خالد رجب سالم السعدني", "id": "47402", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "kh.elsadany@deraah.com.sa"}, {"name": "خالد سالم عبدالله الصبحي", "id": "45041", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "kh.alsobhi@deraah.com.sa"}, {"name": "خالد مجدي السعيد الباسوسي", "id": "51221", "title": "مشرف (ترقية)", "region": "الدمام", "email": ""}, {"name": "رائف ابو المعاطي محمد سليمان", "id": "31417", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "r.aboelmaaty@deraah.com.sa"}, {"name": "رشدي محمد سعيد حسن", "id": "30279", "title": "مشرف", "region": "اقليم الشرقية", "email": "roshdi-h@deraah.com.sa"}, {"name": "رضوان سيف الدين عبدالسلام شرف الدين", "id": "33536", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "r.sharafeldin@deraah.com.sa"}, {"name": "زياد محمد حسن أبو العنين", "id": "50889", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "z.alenein@deraah.com.sa"}, {"name": "سعد محمد احمد حسين", "id": "33580", "title": "مشرف", "region": "اقليم الجنوب", "email": "s.hussein@deraah.com.sa"}, {"name": "سليمان حمدي", "id": "35677", "title": "الإدارة العامة", "region": "إدارة", "email": "s.mazidi@deraah.com.sa"}, {"name": "شريف محمد عبدالفتاح", "id": "33044", "title": "مشرف", "region": "اقليم الساحل", "email": "sh.abdelfatah@deraah.com.sa"}, {"name": "ضياء إسماعيل أبو العطا القصبي", "id": "31927", "title": "مشرف", "region": "اقليم الخليج", "email": "d.alqasaby@deraah.com.sa"}, {"name": "عادل السيد السحراوي", "id": "33790", "title": "مدير الإقليم", "region": "اقليم جده وسكاكا وعرعر", "email": "a.alsehrawy@deraah.com.sa"}, {"name": "عبد الحكيم عدنان", "id": "31501", "title": "الإدارة العامة", "region": "إدارة", "email": "a.adnan@deraah.com.sa"}, {"name": "عبدالرحمن العبلان", "id": "53505", "title": "الإدارة العامة", "region": "إدارة", "email": "aaaeieao@gmail.com"}, {"name": "عبدالرحمن شهاب الحبابي", "id": "1234567", "title": "مشرف", "region": "إقليم الرياض مولات", "email": ""}, {"name": "عبدالرحمن ممدوح هاشم عبدالقادر", "id": "47854", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "a.mamdoh@deraah.com.sa"}, {"name": "عبدالعزيز الشهيل", "id": "35691", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "a.alshuhail@deraah.com.sa"}, {"name": "عبدالغني علي ثابت العتمي", "id": "31123", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "a.thabit@deraah.com.sa"}, {"name": "عبداللطيف حاكم السليمان الحمادة", "id": "123456", "title": "مشرف", "region": "إقليم الرياض مولات", "email": ""}, {"name": "عبدالله القحطاني", "id": "48205", "title": "فريق التدريب", "region": "إدارة", "email": ""}, {"name": "علاء محمود محمد الزيني", "id": "50846", "title": "مدير الإقليم", "region": "اقليم مكة والطائف", "email": "a.elzeini@deraah.com.sa"}, {"name": "علي احمد عيدروس علي", "id": "20457", "title": "مشرف", "region": "اقليم جنوب الرياض", "email": "a.ayidros@deraah.com.sa"}, {"name": "عماد عبدة قايد مصلح", "id": "21104", "title": "مشرف", "region": "اقليم الشرقية", "email": "e.abdo@deraah.com.sa"}, {"name": "عماد محمد شاكر حسين", "id": "20597", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "e.shaker@deraah.com.sa"}, {"name": "عمرو ابوهشيمه حسن محمد", "id": "32720", "title": "مشرف", "region": "اقليم الشرقية", "email": "a.abohashima@deraah.com.sa"}, {"name": "عمرو عاطف", "id": "52379", "title": "مشرف", "region": "اقليم الخليج", "email": "a.atef@deraah.com.sa"}, {"name": "فيصل احمد علي محمد", "id": "52380", "title": "مشرف", "region": "اقليم الخليج", "email": "f.ahmed@deraah.com.sa"}, {"name": "مبارك جمال جلال سليمان", "id": "33031", "title": "مشرف", "region": "اقليم جنوب الرياض", "email": "m.galal@deraah.com.sa"}, {"name": "محمد إبراهيم محمد الدبس", "id": "42015", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "m.eldebs@deraah.com.sa"}, {"name": "محمد احمد محمد عبدالرحيم", "id": "33585", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "m.abdelrahim@deraah.com.sa"}, {"name": "محمد السعيد محمد السيد", "id": "33541", "title": "مشرف", "region": "اقليم الساحل", "email": "m.alsaeed@deraah.com.sa"}, {"name": "محمد الطوخي", "id": "30809", "title": "مدير الإقليم", "region": "اقليم الخليج", "email": "m.altookhy@deraah.com.sa"}, {"name": "محمد العريقي", "id": "31476", "title": "نائب الرئيس التنفيذي", "region": "إدارة", "email": "m.aleriqy@deraah.com.sa"}, {"name": "محمد خلف محمد عمران", "id": "49077", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "m.khalaf@deraah.com.sa"}, {"name": "محمد رجب محمد عفيفي", "id": "40491", "title": "مشرف", "region": "اقليم الحرمين", "email": "m.afifi@deraah.com.sa"}, {"name": "محمد رمضان علي محمد", "id": "33463", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "m.ramadan@deraah.com.sa"}, {"name": "محمد طه عبدالله قيس", "id": "38125", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "m.qays@deraah.com.sa"}, {"name": "محمد عبد الوهاب", "id": "47441", "title": "الإدارة العامة", "region": "إدارة", "email": "m.m.abdiilwhab@gmail.com"}, {"name": "محمد عرفات", "id": "51492", "title": "فريق التدريب", "region": "إدارة", "email": ""}, {"name": "محمد عزت حنفي عبدالرحمن", "id": "43778", "title": "مشرف", "region": "اقليم مكة والطائف", "email": "m.ezzat@deraah.com.sa"}, {"name": "محمد علي إبراهيم المعطاوي", "id": "52462", "title": "مشرف", "region": "اقليم جنوب الرياض", "email": "mo.abdullah@deraah.com.sa"}, {"name": "محمد علي سعد احمد", "id": "47856", "title": "مشرف", "region": "اقليم جنوب الرياض", "email": "mo.saad@deraah.com.sa"}, {"name": "محمد عويس", "id": "", "title": "مدير الإقليم", "region": "", "email": ""}, {"name": "محمد فهيم عطيه عبدالعاطي", "id": "50656", "title": "مشرف (ترقية)", "region": "مكة المكرمة", "email": ""}, {"name": "محمد محمد إبراهيم عبدالسلام", "id": "53056", "title": "مشرف", "region": "", "email": ""}, {"name": "محمد محمود السيد المليجي", "id": "40250", "title": "مشرف", "region": "اقليم المدينة والقصيم وحائل", "email": "m.elmleegy@deraah.com.sa"}, {"name": "محمود إبراهيم محمد سليمان", "id": "30446", "title": "مشرف", "region": "اقليم الساحل", "email": "m.soliman@deraah.com.sa"}, {"name": "محمود احمد محمد جاد", "id": "47651", "title": "مشرف", "region": "اقليم الشرقية", "email": "mo.gad@deraah.com.sa"}, {"name": "محمود عباس حسن بلال", "id": "33864", "title": "مشرف", "region": "إقليم الرياض مولات", "email": "m.abbas@deraah.com.sa"}, {"name": "محمود عطوه إبراهيم الذكراوي", "id": "33873", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "m.atwa@deraah.com.sa"}, {"name": "محمود محمد رياض علي", "id": "33901", "title": "مشرف", "region": "اقليم الساحل", "email": "m.riad@deraah.com.sa"}, {"name": "محمود هاشم محمد خطاب", "id": "32707", "title": "مشرف", "region": "اقليم الجنوب", "email": "m.khatab@deraah.com.sa"}, {"name": "مصطفى سليمان سليمان الصافوري", "id": "42025", "title": "مشرف", "region": "اقليم الشرقية", "email": "m.elsafory@deraah.com.sa"}, {"name": "هاني محمد عادل إبراهيم", "id": "40499", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "h.adel@deraah.com.sa"}, {"name": "هشام جمال عبدالعليم السيد", "id": "47413", "title": "مشرف", "region": "اقليم جده وسكاكا وعرعر", "email": "h.gamal@deraah.com.sa"}, {"name": "هشام ياسين", "id": "52390", "title": "فريق التدريب", "region": "إدارة", "email": "", "aliases": ["hesham yassin"]}, {"name": "هلال صادق احمد عبدالله", "id": "31391", "title": "مشرف", "region": "اقليم الساحل", "email": "h.sadiq@deraah.com.sa"}, {"name": "وحيد حامد", "id": "33113", "title": "مدير الإقليم", "region": "اقليم جنوب الرياض", "email": "w.hamed@deraah.com.sa"}, {"name": "وسيم يوسف نجمه", "id": "42392", "title": "مدير الإقليم", "region": "إقليم الرياض", "email": ""}, {"name": "وضاح الفهد", "id": "20697", "title": "مشرف", "region": "اقليم شمال الرياض و تبوك", "email": "w.alfahd@deraah.com.sa"}];
 
 var roster = [];
 var rosterMap = {};
 
-function registerAttendee(name, ids, aliases){
+function registerAttendee(name, ids, aliases, meta){
   name = String(name || '').replace(/\s+/g, ' ').trim();
   if (!name || isExcludedAttendee(name)) return;
+  meta = meta || {};
   var k = normSearch(name);
   if (k === 'hesham yassin'){
     k = normSearch('هشام ياسين');
@@ -593,7 +594,7 @@ function registerAttendee(name, ids, aliases){
     aliases = (aliases || []).concat(['hesham yassin']);
   }
   if (!rosterMap[k]){
-    rosterMap[k] = { key: k, name: name, ids: [], aliases: [] };
+    rosterMap[k] = { key: k, name: name, ids: [], aliases: [], empId: '', title: '', region: '', email: '' };
     roster.push(rosterMap[k]);
   }
   var rec = rosterMap[k];
@@ -601,6 +602,10 @@ function registerAttendee(name, ids, aliases){
     var clean = toLatinDigits(String(id || '')).trim();
     if (clean && rec.ids.indexOf(clean) === -1) rec.ids.push(clean);
   });
+  if (!rec.empId && rec.ids.length) rec.empId = rec.ids[0];
+  if (meta.title && !rec.title) rec.title = String(meta.title).trim();
+  if (meta.region && !rec.region) rec.region = String(meta.region).trim();
+  if (meta.email && !rec.email) rec.email = String(meta.email).trim().toLowerCase();
   (aliases || []).forEach(function(al){
     var clean = normSearch(al);
     if (clean && rec.aliases.indexOf(clean) === -1) rec.aliases.push(clean);
@@ -612,7 +617,7 @@ BASE_ROSTER.forEach(function(p){
   var ids = [];
   if (p.id) ids.push(p.id);
   if (Array.isArray(p.ids)) ids = ids.concat(p.ids);
-  registerAttendee(p.name, ids, p.aliases || []);
+  registerAttendee(p.name, ids, p.aliases || [], { title: p.title || '', region: p.region || '', email: p.email || '' });
 });
 
 function withTimeout(promise, ms){
@@ -652,7 +657,11 @@ function syncExtraPeople(){
     snap.forEach(function(d){
       var p = d.data() || {};
       if (!p.name) return;
-      registerAttendee(p.name, p.empId ? [p.empId] : [], []);
+      registerAttendee(p.name, p.empId ? [p.empId] : [], [], {
+        title: p.title || '',
+        region: p.region || '',
+        email: p.email || d.id || ''
+      });
     });
     roster.sort(function(a,b){ return a.name.localeCompare(b.name, 'ar'); });
   }).catch(function(){});
@@ -673,26 +682,27 @@ function showErr(msg){
 function renderResults(query){
   var q = normSearch(query);
   var listEl = $('resultsList');
-  var matches = [];
 
   if (!q){
-    matches = roster.slice(0, 12);
-  } else {
-    var isNumeric = /^[0-9]+$/.test(q);
-    matches = roster.filter(function(p){
-      if (isNumeric){
-        return p.ids.some(function(id){ return id.indexOf(q) > -1; });
-      }
-      var tokens = q.split(' ').filter(Boolean);
-      return tokens.every(function(tok){ return p._search.indexOf(tok) > -1; });
-    });
+    listEl.innerHTML = '';
+    listEl.classList.add('hidden');
+    return;
+  }
+
+  var isNumeric = /^[0-9]+$/.test(q);
+  var matches = roster.filter(function(p){
     if (isNumeric){
-      matches.sort(function(a,b){
-        var aExact = a.ids.indexOf(q) > -1 ? 0 : 1;
-        var bExact = b.ids.indexOf(q) > -1 ? 0 : 1;
-        return aExact - bExact;
-      });
+      return p.ids.some(function(id){ return id.indexOf(q) > -1; });
     }
+    var tokens = q.split(' ').filter(Boolean);
+    return tokens.every(function(tok){ return p._search.indexOf(tok) > -1; });
+  });
+  if (isNumeric){
+    matches.sort(function(a,b){
+      var aExact = a.ids.indexOf(q) > -1 ? 0 : 1;
+      var bExact = b.ids.indexOf(q) > -1 ? 0 : 1;
+      return aExact - bExact;
+    });
   }
 
   if (!matches.length){
@@ -803,6 +813,10 @@ $('umrahForm').addEventListener('submit', function(e){
   var finalCount = selectedType === 'family' ? familyCount : 1;
   var payload = {
     name: selectedPerson.name,
+    empId: selectedPerson.empId || (selectedPerson.ids && selectedPerson.ids[0]) || '',
+    title: selectedPerson.title || '',
+    region: selectedPerson.region || '',
+    email: selectedPerson.email || '',
     attendeeKey: selectedPerson.key,
     type: selectedType,
     count: finalCount,
